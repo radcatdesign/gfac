@@ -26,16 +26,16 @@ export function Motion() {
     }
 
     const onClick = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href*="#"]');
       if (!a) return;
-      const id = a.getAttribute('href') ?? '';
-      if (id.length < 2) return;
-      const target = document.querySelector<HTMLElement>(id);
+      const url = new URL(a.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname !== window.location.pathname || url.hash.length < 2) return;
+      const target = document.querySelector<HTMLElement>(url.hash);
       if (!target) return;
       e.preventDefault();
       if (lenis) lenis.scrollTo(target, { offset: -72, duration: 1.4 });
       else target.scrollIntoView();
-      history.replaceState(null, '', id);
+      history.replaceState(null, '', url.hash);
     };
     document.addEventListener('click', onClick);
 

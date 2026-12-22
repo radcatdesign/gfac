@@ -38,7 +38,7 @@ export function Amenities() {
         </div>
 
         <div data-reveal className="mt-16 flex flex-col items-center">
-          <Button href="#trial" variant="trial">
+          <Button href="/#trial" variant="trial">
             Start with 3 free days
           </Button>
         </div>

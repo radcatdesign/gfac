@@ -5,6 +5,8 @@ import { Check } from 'lucide-react';
 import { plans, pricingFinePrint, site } from '@/lib/site';
 import { Button } from '@/components/ui/Button';
 import { Tag } from '@/components/ui/Tag';
+import { openJoin } from '@/components/JoinModal';
+import type { PlanKey } from '@/lib/signup';
 
 type Term = 'monthly' | 'prepaid';
 
@@ -84,7 +86,15 @@ export function Pricing() {
                   ))}
                 </ul>
 
-                <Button href={price.href} variant={plan.featured ? 'join' : 'outline'} className="w-full">
+                <Button
+                  href={price.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    openJoin(`${plan.id}${term === 'prepaid' ? '-yearly' : ''}` as PlanKey);
+                  }}
+                  variant={plan.featured ? 'join' : 'outline'}
+                  className="w-full"
+                >
                   {term === 'monthly' ? plan.cta : `Start ${plan.name} for ${price.price}`}
                 </Button>
               </div>

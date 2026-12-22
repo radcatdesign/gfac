@@ -11,7 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export function Logo({ className = '' }: { className?: string }) {
   return (
-    <a href="#top" aria-label={`${site.name} home`} className={`flex items-center gap-3 text-inherit no-underline ${className}`}>
+    <a href="/#top" aria-label={`${site.name} home`} className={`flex items-center gap-3 text-inherit no-underline ${className}`}>
       <span className="font-display text-[28px] font-bold uppercase leading-none tracking-tight">
         Get<span className="text-leaf">/</span>Fit
       </span>
@@ -68,10 +68,10 @@ export function Navbar() {
             </a>
           ))}
           <ThemeToggle className="ml-2" />
-          <Button href="#trial" variant="outline" className="ml-3 !text-inherit">
+          <Button href="/#trial" variant="outline" className="ml-3 !text-inherit">
             Free 3-day pass
           </Button>
-          <Button href="#pricing" variant="join" className="ml-3 hover:!text-inherit">
+          <Button href="/#pricing" variant="join" className="ml-3 hover:!text-inherit">
             Join for $1
           </Button>
         </nav>
@@ -112,10 +112,10 @@ export function Navbar() {
           </a>
         ))}
         <div className="mt-8 flex flex-col gap-3">
-          <Button href="#pricing" variant="join" onClick={() => setOpen(false)}>
+          <Button href="/#pricing" variant="join" onClick={() => setOpen(false)}>
             Join for $1
           </Button>
-          <Button href="#trial" variant="outline" onClick={() => setOpen(false)}>
+          <Button href="/#trial" variant="outline" onClick={() => setOpen(false)}>
             Free 3-day pass
           </Button>
         </div>

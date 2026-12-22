@@ -5,13 +5,15 @@ import { Motion } from '@/components/Motion';
 import { Navbar } from '@/components/sections/Navbar';
 import { Footer } from '@/components/sections/Footer';
 import { StickyCta } from '@/components/StickyCta';
+import { SiteOnly } from '@/components/SiteOnly';
+import { JoinModal } from '@/components/JoinModal';
+import { Tracker } from '@/components/Tracker';
 
 export const metadata: Metadata = {
   title: { default: 'Get Fit Athletic Club | Indianapolis Gym, $1 Enrollment', template: '%s | Get Fit Athletic Club' },
   description: site.description,
   openGraph: { title: site.name, description: site.description, type: 'website', locale: 'en_US' },
   // The GitHub Pages copy is a preview: keep it out of search so it never competes with the real site.
-  robots: process.env.NEXT_PUBLIC_BASE_PATH ? { index: false, follow: false } : undefined,
 };
 
 export const viewport: Viewport = { themeColor: '#f3f6fa', colorScheme: 'light dark' };
@@ -53,11 +55,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#amenities" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:bg-green focus:px-4 focus:py-2 focus:text-on-green">
           Skip to content
         </a>
-        <Motion />
-        <Navbar />
+        <Tracker />
+        <SiteOnly>
+          <Motion />
+          <Navbar />
+        </SiteOnly>
         {children}
-        <Footer />
-        <StickyCta />
+        <SiteOnly>
+          <Footer />
+          <StickyCta />
+          <JoinModal />
+        </SiteOnly>
       </body>
     </html>
   );

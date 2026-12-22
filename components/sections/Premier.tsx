@@ -37,10 +37,10 @@ export function Premier() {
                   you honest. Right now it is $1 to enroll, with no dues for your first 30 days.
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-4 max-[991px]:justify-center">
-                  <Button href="#pricing" variant="join">
+                  <Button href="/#pricing" variant="join">
                     Start Premier for $1
                   </Button>
-                  <Button href="#pricing" variant="outline">
+                  <Button href="/#pricing" variant="outline">
                     Compare plans
                   </Button>
                 </div>

@@ -5,8 +5,7 @@ const LEGACY = 'https://getfitathleticclub.com';
 const IMG = 'https://i0.wp.com/getfitathleticclub.com/wp-content/uploads';
 
 /** Site photos generated for the redesign, in public/photos. BASE keeps them working under /gfac on GitHub Pages. */
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
-const local = (name: string) => `${BASE}/photos/${name}.webp`;
+const local = (name: string) => `/photos/${name}.webp`;
 
 /** Photon-resized copy of a photo in the club's WordPress media library. Only the real trainer headshots still use this. */
 const photo = (path: string, w = 1200) => `${IMG}/${path}?w=${w}&ssl=1`;
@@ -35,7 +34,7 @@ export const links = {
   joinBasicYearly: `${LEGACY}/join-now/?dc=indianapolis-basic-yearly`,
   trialPage: `${LEGACY}/trial-pass/`,
   ptSignup: `${LEGACY}/personal-training-signup/`,
-  schedule: `${LEGACY}/indianapolis-class-schedule/`,
+  schedule: '/schedule',
   blog: `${LEGACY}/blog/`,
   careers: `${LEGACY}/careers/`,
   privacy: `${LEGACY}/privacy-policy/`,
@@ -44,11 +43,11 @@ export const links = {
 };
 
 export const nav = [
-  { label: 'Amenities', href: '#amenities' },
-  { label: 'Classes', href: '#classes' },
-  { label: 'Training', href: '#training' },
-  { label: 'Results', href: '#results' },
-  { label: 'Pricing', href: '#pricing' },
+  { label: 'Amenities', href: '/#amenities' },
+  { label: 'Classes', href: '/#classes' },
+  { label: 'Training', href: '/#training' },
+  { label: 'Results', href: '/#results' },
+  { label: 'Pricing', href: '/#pricing' },
 ];
 
 export const offer = {
@@ -281,10 +280,10 @@ export const footerLinks = [
   {
     heading: 'The club',
     items: [
-      { label: 'Amenities', href: '#amenities' },
-      { label: 'Classes', href: '#classes' },
-      { label: 'Personal training', href: '#training' },
-      { label: 'Pricing', href: '#pricing' },
+      { label: 'Amenities', href: '/#amenities' },
+      { label: 'Classes', href: '/#classes' },
+      { label: 'Personal training', href: '/#training' },
+      { label: 'Pricing', href: '/#pricing' },
     ],
   },
   {

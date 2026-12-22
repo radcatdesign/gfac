@@ -32,10 +32,10 @@ export function Footer() {
             <span className="text-leaf">starts today.</span>
           </div>
           <div className="flex flex-wrap gap-4">
-            <Button href="#pricing" variant="join" size="lg">
+            <Button href="/#pricing" variant="join" size="lg">
               Join for $1
             </Button>
-            <Button href="#trial" variant="outline" size="lg">
+            <Button href="/#trial" variant="outline" size="lg">
               Free 3-day pass
             </Button>
           </div>

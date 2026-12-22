@@ -1,14 +1,9 @@
 import type { NextConfig } from 'next';
 
-// GitHub Pages serves the site from /gfac, so the Pages workflow sets NEXT_PUBLIC_BASE_PATH=/gfac.
-// On a root domain (Vercel, the real domain) leave it unset.
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
-
+// The site runs on Vercel with server routes (leads, tracking, schedule, admin), so it is no longer a static export.
 const nextConfig: NextConfig = {
-  output: 'export',
   images: { unoptimized: true },
-  trailingSlash: true,
-  basePath,
+  serverExternalPackages: ['@electric-sql/pglite'],
 };
 
 export default nextConfig;
