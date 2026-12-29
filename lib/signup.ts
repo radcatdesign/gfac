@@ -12,23 +12,27 @@ export const PLAN_LABELS: Record<PlanKey, string> = {
 export type SignupLocation = { id: string; name: string; links: Partial<Record<PlanKey, string>> };
 export type SignupLinks = { defaultUrl: string; locations: SignupLocation[] };
 
-const LEGACY = 'https://getfitathleticclub.com/join-now/?dc=';
+const ABC = 'https://onlinejoin.abcfitness.com/signup/plan?club=06202&planId=';
 
 /**
- * Until the real ABC links are pasted into the admin panel, each plan falls back to the club's existing
- * join pages, which already hand off to ABC. Nobody hits a dead end.
+ * The club's ABC purchase links, as supplied on 2026-12-29. These are the built-in defaults, so the popup
+ * works before anything is saved in the admin panel. Links saved under Admin > Signup links take over.
+ *
+ * Note: the Premier monthly link supplied (d15acd9a...) is not the one the old WordPress site used
+ * (ae455930...). Confirm with the club which plan it sells.
  */
 export const DEFAULT_SIGNUP_LINKS: SignupLinks = {
-  defaultUrl: 'https://getfitathleticclub.com/indianapolis-2',
+  // Same default the WordPress "Sign-Up Location Redirects" screen used.
+  defaultUrl: 'https://getfitathleticclubindy.com/secure-checkout/',
   locations: [
     {
       id: 'indianapolis',
       name: 'Indianapolis',
       links: {
-        basic: `${LEGACY}indianapolis-basic`,
-        premier: `${LEGACY}indianapolis-premier`,
-        'basic-yearly': `${LEGACY}indianapolis-basic-yearly`,
-        'premier-yearly': `${LEGACY}indianapolis-premier-yearly`,
+        basic: `${ABC}7254fa1875f34dcbad9c0ebb13d31eb5`,
+        premier: `${ABC}d15acd9a775240049355806bacb9b2bd`,
+        'basic-yearly': `${ABC}ba77b749cf114d6592229a72becf6b05`,
+        'premier-yearly': `${ABC}868637e8e5cf4c039eb979cca6bc1cc4`,
       },
     },
   ],

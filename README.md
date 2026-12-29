@@ -28,7 +28,7 @@ The site runs on Vercel. It needs two things in the project's environment:
 ## What the server does
 
 - **Join popup.** Pricing buttons open a popup that asks for location, name and email, saves the lead, then sends the visitor to the purchase link for that location and plan. If the database is down the visitor is still sent on.
-- **Signup links.** Edited in the admin panel under Signup links. Until real ABC links are saved, each plan falls back to the club's existing join pages.
+- **Signup links.** The club's four ABC links are built in as defaults (`lib/signup.ts`). Links saved in the admin panel under Signup links take over.
 - **Analytics.** First-party and cookieless: page views, sources, clicks and scroll depth. No IP address is stored, and Do Not Track and Global Privacy Control are honoured.
 - **Admin panel** at `/admin`: overview and funnel, leads with CSV export, click heatmap, class schedule builder, signup links.
 - **Class schedule** at `/schedule`, fed by the builder.
@@ -50,6 +50,6 @@ The site runs on Vercel. It needs two things in the project's environment:
 
 1. **Trial form.** Set `NEXT_PUBLIC_TRIAL_FORM_ENDPOINT` to a form handler that accepts a JSON POST (CRM webhook, Formspree, etc.). Until then, submitting sends the visitor to the existing trial pass page.
 2. **Photos.** The hero, trial and class photos in `public/photos` are AI-generated mood imagery, not pictures of the club. Originals are in the Figma file "GFAC site photos". Trainer headshots are real and still load from the current WordPress media library, so copy those into `public/` before the old site is retired.
-3. **Join links.** Paste the real ABC purchase links into the admin panel under Signup links. Until then the popup hands off to the existing `/join-now/` pages.
+3. **Join links.** Confirm the Premier monthly ABC link with the club. The one supplied differs from the one the old WordPress site used.
 4. **Logo.** The header uses a type wordmark because the current logo is dark blue and built for a white background. Drop in a reversed logo when there is one.
 5. **Hours.** The current site lists no opening hours, so none are shown.
