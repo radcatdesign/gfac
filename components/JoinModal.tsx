@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { X } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import { PLAN_LABELS, type PlanKey } from '@/lib/signup';
 import { track } from '@/components/Tracker';
 
@@ -82,12 +82,15 @@ export function JoinModal() {
 
         <label className="flex flex-col gap-2 text-sm text-mist">
           Which location?
-          <select name="location" required defaultValue={locations.length === 1 ? locations[0].id : ''} key={locations.map((l) => l.id).join()} className={field}>
+          <span className="relative block">
+            <select name="location" required defaultValue={locations.length === 1 ? locations[0].id : ''} key={locations.map((l) => l.id).join()} className={`${field} cursor-pointer appearance-none pr-12`}>
             {locations.length !== 1 ? <option value="" disabled>Choose your club</option> : null}
             {locations.map((l) => (
               <option key={l.id} value={l.id}>{l.name}</option>
             ))}
-          </select>
+            </select>
+            <ChevronDown aria-hidden className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-mist" />
+          </span>
         </label>
         <div className="grid grid-cols-2 gap-4 max-[479px]:grid-cols-1">
           <input name="firstName" aria-label="First name" autoComplete="given-name" required placeholder="First name" className={field} />
