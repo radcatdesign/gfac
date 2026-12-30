@@ -32,6 +32,7 @@ The site runs on Vercel. It needs two things in the project's environment:
 - **Analytics.** First-party and cookieless: page views, sources, clicks and scroll depth. No IP address is stored, and Do Not Track and Global Privacy Control are honoured.
 - **Admin panel** at `/admin`: overview and funnel, leads with CSV export, click heatmap, class schedule builder, signup links.
 - **Class schedule** at `/schedule`: a week view with real dates, an intensity filter, closures and a class guide. The built-in data is the club's December 2026 calendar (`lib/schedule.ts`). Saving in the admin builder replaces it.
+- **Training and trial requests**: the Smart Start and Kickstarter buttons open a slide-out form, and the 3-day pass form saves on the site. All three land in the `requests` table (Admin, Leads). If a request cannot be saved, the visitor is sent to the club's old WordPress form for the same thing.
 - **Schedule PDF** at `/schedule/pdf`: a one-page branded PDF built from the live schedule each time it is downloaded (`lib/server/schedulePdf.ts`).
 - **Schedule emails**: the signup on `/schedule` saves to the `subscribers` table. Admin, Subscribers has the list and a CSV with each person's unsubscribe link (`/unsubscribe?token=`). Nothing sends email yet; that needs a mail service.
 - **Campaigns**: Admin, Campaigns makes tracked links (`utm_campaign`) and shows visitors, popup opens, leads and checkouts per campaign.

@@ -3,12 +3,10 @@
 import { useState, type FormEvent } from 'react';
 import { MapPin, Phone } from 'lucide-react';
 import { images, links, site } from '@/lib/site';
+import { currentCampaign } from '@/components/Tracker';
 
-// Set NEXT_PUBLIC_TRIAL_FORM_ENDPOINT to a form handler (CRM webhook, Formspree, etc.).
-// Until it is set, submitting sends the visitor to the club's existing trial pass page
-// (without putting their details in the URL), so a lead is never dropped silently
-// and the form never claims a pass was requested when nothing was sent.
-const ENDPOINT = process.env.NEXT_PUBLIC_TRIAL_FORM_ENDPOINT;
+// The pass request is saved on this site (Admin, Leads). If it cannot be saved, the visitor is sent to the
+// club's old trial pass page instead, so the form never claims a pass was requested when nothing was kept.
 
 type State = 'idle' | 'sending' | 'success' | 'error';
 
@@ -20,18 +18,16 @@ export function Trial() {
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!ENDPOINT) {
-      window.location.assign(links.trialPage);
-      return;
-    }
     setState('sending');
     try {
       const data = Object.fromEntries(new FormData(e.currentTarget).entries());
-      const res = await fetch(ENDPOINT, {
+      const res = await fetch('/api/requests', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, kind: 'trial', campaign: currentCampaign() }),
       });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok && !body.saved) return window.location.assign(body.fallbackUrl || links.trialPage);
       setState(res.ok ? 'success' : 'error');
     } catch {
       setState('error');

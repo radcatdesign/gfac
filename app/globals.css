@@ -167,6 +167,15 @@ html.js [data-hero] {
   display: none;
 }
 
+@keyframes drawerIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
 @keyframes priceIn {
   from {
     opacity: 0;

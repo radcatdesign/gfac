@@ -7,6 +7,7 @@ import { Footer } from '@/components/sections/Footer';
 import { StickyCta } from '@/components/StickyCta';
 import { SiteOnly } from '@/components/SiteOnly';
 import { JoinModal } from '@/components/JoinModal';
+import { TrainingDrawer } from '@/components/TrainingDrawer';
 import { Tracker } from '@/components/Tracker';
 
 export const metadata: Metadata = {
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Footer />
           <StickyCta />
           <JoinModal />
+          <TrainingDrawer />
         </SiteOnly>
       </body>
     </html>

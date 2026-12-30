@@ -44,7 +44,7 @@ export function Training() {
                   </li>
                 ))}
               </ul>
-              <Button href={links.ptSignup} variant={program.featured ? 'join' : 'trial'} className="mt-auto w-full">
+              <Button href={links.ptSignup} data-training={program.kind} variant={program.featured ? 'join' : 'trial'} className="mt-auto w-full">
                 {program.cta}
               </Button>
             </div>

@@ -37,6 +37,7 @@ const WHAT: Record<string, (e: Live['feed'][number]) => ReactNode> = {
   click: (e) => <>Clicked <b className="font-medium">{e.target}</b></>,
   popup_open: (e) => <>Opened the join popup{e.target ? ` (${e.target})` : ''}</>,
   lead: (e) => <span className="text-leaf">Left their details{e.target ? ` (${e.target})` : ''}</span>,
+  request: (e) => <span className="text-leaf">Asked for {e.target === 'trial' ? 'a 3-day pass' : e.target === 'kickstarter' ? 'the Kickstarter' : 'a free training session'}</span>,
   redirect: () => <span className="text-leaf">Went on to checkout</span>,
   subscribe: () => <>Subscribed to schedule emails</>,
 };
@@ -219,6 +220,48 @@ export function Campaigns() {
           </table>
           {!list.length ? <p className="m-0 py-6 text-sm text-mist">No campaigns yet. Create the first one above.</p> : null}
         </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Requests: free session, Kickstarter, 3-day pass ---------- */
+
+type Req = { id: number; created_at: string; kind: string; first_name: string; last_name: string; email: string; phone: string | null; goal: string | null; sms_consent: boolean; campaign: string | null };
+const KIND: Record<string, string> = { 'free-session': 'Free training session', kickstarter: 'Kickstarter', trial: '3-day pass' };
+
+export function Requests() {
+  const [rows, setRows] = useState<Req[] | null>(null);
+  useEffect(() => {
+    api<{ requests: Req[] }>('/api/requests').then((d) => setRows(d.requests)).catch(() => setRows([]));
+  }, []);
+  if (!rows) return <p className="text-mist">Loading…</p>;
+  return (
+    <div className={card}>
+      <div className="mb-5 flex items-center justify-between gap-4">
+        <h2 className="h-card m-0 text-xl">{rows.length.toLocaleString()} {rows.length === 1 ? 'request' : 'requests'} to follow up</h2>
+        <a href="/api/requests?format=csv" className={ghost}>Download CSV</a>
+      </div>
+      <p className="m-0 mb-5 max-w-[760px] text-sm text-mist">Free training sessions, Kickstarter sign-ups and 3-day passes asked for on the site. Each one is waiting for a call from the club.</p>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[900px] border-collapse text-left text-sm">
+          <thead><tr className="border-b border-line text-mist">{['When', 'Asked for', 'Name', 'Phone', 'Email', 'Goal', 'OK to text', 'Campaign'].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id} className="border-b border-line/60 align-top">
+                <td className="px-3 py-2 whitespace-nowrap">{new Date(r.created_at).toLocaleString()}</td>
+                <td className="px-3 py-2 font-medium whitespace-nowrap">{KIND[r.kind] || r.kind}</td>
+                <td className="px-3 py-2">{r.first_name} {r.last_name}</td>
+                <td className="px-3 py-2 whitespace-nowrap">{r.phone ? <a href={`tel:${r.phone.replace(/[^+\d]/g, '')}`} className="text-blue underline">{r.phone}</a> : ''}</td>
+                <td className="px-3 py-2"><a href={`mailto:${r.email}`} className="text-blue underline">{r.email}</a></td>
+                <td className="max-w-[280px] px-3 py-2">{r.goal || ''}</td>
+                <td className="px-3 py-2">{r.sms_consent ? 'Yes' : 'No'}</td>
+                <td className="px-3 py-2">{r.campaign || ''}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {!rows.length ? <p className="m-0 py-6 text-sm text-mist">No requests yet.</p> : null}
       </div>
     </div>
   );

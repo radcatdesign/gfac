@@ -63,6 +63,20 @@ create table if not exists campaigns (
   path text not null default '/',
   notes text
 );
+create table if not exists requests (
+  id serial primary key,
+  created_at timestamptz not null default now(),
+  kind text not null,
+  first_name text not null,
+  last_name text not null,
+  email text not null,
+  phone text,
+  goal text,
+  sms_consent boolean not null default false,
+  visitor text,
+  source text,
+  campaign text
+);
 create table if not exists subscribers (
   id serial primary key,
   created_at timestamptz not null default now(),

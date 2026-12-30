@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { PLAN_KEYS, PLAN_LABELS, type SignupLinks } from '@/lib/signup';
 import { CLASS_TYPES, DEFAULT_WEEK, type ClassRow, type DayNote } from '@/lib/schedule';
 import { api, btn, card, ghost, input, type Item } from './shared';
-import { Campaigns, Realtime, Subscribers } from './more';
+import { Campaigns, Realtime, Requests, Subscribers } from './more';
 
 type Stats = { days: number; visitors: number; views: number; leads: number; avgScroll: number; daily: { day: string; views: number; visitors: number }[]; referrers: Item[]; devices: Item[]; pages: Item[]; targets: Item[]; funnel: Item[] };
 type Lead = { id: number; created_at: string; first_name: string; last_name: string; email: string; plan: string; location: string; source: string | null; campaign: string | null };
@@ -96,7 +96,7 @@ function Leads() {
   return (
     <div className={card}>
       <div className="mb-5 flex items-center justify-between gap-4">
-        <h2 className="h-card m-0 text-xl">{leads.length.toLocaleString()} {leads.length === 1 ? 'lead' : 'leads'}</h2>
+        <h2 className="h-card m-0 text-xl">{leads.length.toLocaleString()} membership {leads.length === 1 ? 'signup' : 'signups'} started</h2>
         <a href="/api/leads?format=csv" className={ghost}>Download CSV</a>
       </div>
       <p className="m-0 mb-5 text-sm text-mist">Everyone who filled in the join popup. Check these against ABC to see who never finished signing up.</p>
@@ -378,7 +378,7 @@ export default function Admin() {
         </div>
       </header>
       <div className="mx-auto max-w-[1500px] p-6">
-        {tab === 'Overview' ? <Overview /> : tab === 'Real time' ? <Realtime /> : tab === 'Campaigns' ? <Campaigns /> : tab === 'Leads' ? <Leads /> : tab === 'Subscribers' ? <Subscribers /> : tab === 'Heatmap' ? <Heatmap /> : tab === 'Class schedule' ? <Schedule /> : <Links />}
+        {tab === 'Overview' ? <Overview /> : tab === 'Real time' ? <Realtime /> : tab === 'Campaigns' ? <Campaigns /> : tab === 'Leads' ? <div className="flex flex-col gap-6"><Requests /><Leads /></div> : tab === 'Subscribers' ? <Subscribers /> : tab === 'Heatmap' ? <Heatmap /> : tab === 'Class schedule' ? <Schedule /> : <Links />}
       </div>
     </main>
   );

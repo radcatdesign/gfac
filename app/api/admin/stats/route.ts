@@ -20,7 +20,7 @@ export async function GET(req: Request) {
     sql(`select target as name, count(*) as clicks from events where type = 'click' and target is not null and ${since} group by 1 order by 2 desc limit 10`, p),
     sql(`select coalesce(round(avg(value)), 0) as avg from events where type = 'scroll' and ${since}`, p),
     sql(`select type, count(distinct visitor) as visitors from events where type in ('pageview', 'popup_open', 'lead', 'redirect') and ${since} group by 1`, p),
-    sql(`select count(*) as total from leads where created_at > now() - ($1 || ' days')::interval`, p),
+    sql(`select (select count(*) from leads where created_at > now() - ($1 || ' days')::interval) + (select count(*) from requests where created_at > now() - ($1 || ' days')::interval) as total`, p),
   ]);
   const step = (type: string) => n(funnel.find((r) => r.type === type)?.visitors);
   return Response.json({

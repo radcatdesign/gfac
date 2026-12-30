@@ -159,6 +159,7 @@ export const training = {
       body: 'One hour with a coach. You say where you want to be this year, and you leave with the plan to get there. Free when you join.',
       points: ['Your goal, on paper', 'A plan built for you', 'Free with your membership'],
       cta: 'Claim my free session',
+      kind: 'free-session',
       featured: false,
     },
     {
@@ -168,6 +169,7 @@ export const training = {
       body: 'Our most popular program. Four coaching sessions to build momentum, plus two more on us.',
       points: ['Six sessions total', 'Game plan set in session one', 'Smart Start included'],
       cta: 'Start the Kickstarter',
+      kind: 'kickstarter',
       featured: true,
     },
   ],

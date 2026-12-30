@@ -20,7 +20,7 @@ export async function GET(req: Request) {
            count(distinct visitor) filter (where type = 'popup_open') as popups,
            count(distinct visitor) filter (where type = 'redirect') as checkouts
          from events where campaign is not null and ts > now() - ($1 || ' days')::interval group by 1`, p),
-    sql(`select campaign, count(*) as leads from leads where campaign is not null and created_at > now() - ($1 || ' days')::interval group by 1`, p),
+    sql(`select campaign, count(*) as leads from (select campaign, created_at from leads union all select campaign, created_at from requests) all_leads where campaign is not null and created_at > now() - ($1 || ' days')::interval group by 1`, p),
   ]);
   const stats = (slug: string) => {
     const t = traffic.find((r) => r.campaign === slug);
