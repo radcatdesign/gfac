@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { nav, site } from '@/lib/site';
@@ -26,6 +27,8 @@ export function Logo({ className = '' }: { className?: string }) {
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  // Only the home page opens on a dark photo. Everywhere else the bar sits on the page colour from the start.
+  const overHero = usePathname() === '/';
   const openRef = useRef(false);
   const barRef = useRef<HTMLElement>(null);
   openRef.current = open;
@@ -51,7 +54,7 @@ export function Navbar() {
     <header
       ref={barRef}
       data-scrolled="false"
-      className="group/bar fixed inset-x-0 top-0 z-50 h-[88px] border-b text-on-media data-[scrolled=true]:text-fg border-transparent transition-[background-color,border-color,height] duration-500 data-[scrolled=true]:h-[72px] data-[scrolled=true]:border-line data-[scrolled=true]:bg-ink/80 data-[scrolled=true]:backdrop-blur-xl max-[767px]:h-[72px]"
+      className={`group/bar fixed inset-x-0 top-0 z-50 h-[88px] border-b ${overHero ? 'text-on-media data-[scrolled=true]:text-fg' : 'text-fg'} border-transparent transition-[background-color,border-color,height] duration-500 data-[scrolled=true]:h-[72px] data-[scrolled=true]:border-line data-[scrolled=true]:bg-ink/80 data-[scrolled=true]:backdrop-blur-xl max-[767px]:h-[72px]`}
     >
       <div className="container-site flex h-full items-center justify-between">
         <Logo />
