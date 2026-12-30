@@ -35,6 +35,18 @@ html[data-theme='light'] {
   color-scheme: light;
 }
 
+/* A dark navy block inside a light page (the footer): the dark tokens again, on the brand navy. */
+html [data-theme='dark'] {
+  --color-ink: #050b12;
+  --color-navy: #0a2439;
+  --color-elev: #0b1a29;
+  --color-line: #ffffff24;
+  --color-mist: #aebccb;
+  --color-fg: #ffffff;
+  --color-leaf: #68c500;
+  color-scheme: dark;
+}
+
 html {
   color-scheme: dark;
   background: var(--color-ink);

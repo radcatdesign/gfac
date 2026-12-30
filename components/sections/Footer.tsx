@@ -23,7 +23,7 @@ function Instagram() {
 
 export function Footer() {
   return (
-    <footer data-section="fit-trainer-footer-1" className="bg-elev pb-16 pt-[120px] text-fg max-[991px]:pb-[130px]">
+    <footer data-section="fit-trainer-footer-1" data-theme="dark" className="bg-navy pb-16 pt-[120px] text-fg max-[991px]:pb-[130px]">
       <div className="container-site">
         <div data-reveal className="mb-20 flex items-end justify-between gap-10 border-b border-line pb-20 max-[767px]:flex-col max-[767px]:items-start">
           <div className="h-display text-[clamp(48px,7.5vw,120px)]">
