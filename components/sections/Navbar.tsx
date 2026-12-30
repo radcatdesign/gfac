@@ -54,7 +54,7 @@ export function Navbar() {
     <header
       ref={barRef}
       data-scrolled="false"
-      className={`group/bar fixed inset-x-0 top-0 z-50 h-[88px] border-b ${overHero ? 'text-on-media data-[scrolled=true]:text-fg' : 'text-fg'} border-transparent transition-[background-color,border-color,height] duration-500 data-[scrolled=true]:h-[72px] data-[scrolled=true]:border-line data-[scrolled=true]:bg-ink/80 data-[scrolled=true]:backdrop-blur-xl max-[767px]:h-[72px]`}
+      className={`group/bar fixed inset-x-0 top-0 z-50 h-[88px] border-b ${overHero ? 'text-on-media data-[scrolled=true]:text-fg' : 'text-fg'} border-transparent transition-[background-color,border-color,height] duration-500 data-[scrolled=true]:h-[72px] data-[scrolled=true]:border-line data-[scrolled=true]:bg-ink/95 data-[scrolled=true]:backdrop-blur-xl max-[767px]:h-[72px]`}
     >
       <div className="container-site flex h-full items-center justify-between">
         <Logo />
@@ -67,14 +67,14 @@ export function Navbar() {
               className="group/link relative px-4 py-3 text-lg text-inherit no-underline opacity-90 transition-opacity hover:opacity-100"
             >
               {item.label}
-              <span className="absolute inset-x-4 bottom-2 h-px origin-left scale-x-0 bg-green transition-transform duration-300 group-hover/link:scale-x-100" />
+              <span className="absolute inset-x-4 bottom-2 h-px origin-left scale-x-0 bg-current transition-transform duration-300 group-hover/link:scale-x-100" />
             </a>
           ))}
           <ThemeToggle className="ml-2" />
           <Button href="/#trial" variant="outline" className="ml-3 !text-inherit">
             Free 3-day pass
           </Button>
-          <Button href="/#pricing" variant="join" className="ml-3 hover:!text-inherit">
+          <Button href="/#pricing" variant="join" className="ml-3">
             Join for $1
           </Button>
         </nav>
@@ -91,8 +91,8 @@ export function Navbar() {
           }`}
         >
           <span className="flex flex-col items-center gap-[7px]">
-            <span className={`h-[2px] w-7 transition-transform duration-300 ${open ? 'translate-y-[4.5px] rotate-45 bg-on-blue' : 'bg-green'}`} />
-            <span className={`h-[2px] transition-all duration-300 ${open ? 'w-7 -translate-y-[4.5px] -rotate-45 bg-on-blue' : 'w-5 bg-green'}`} />
+            <span className={`h-[2px] w-7 transition-transform duration-300 ${open ? 'translate-y-[4.5px] rotate-45 bg-on-blue' : 'bg-current'}`} />
+            <span className={`h-[2px] transition-all duration-300 ${open ? 'w-7 -translate-y-[4.5px] -rotate-45 bg-on-blue' : 'w-5 bg-current'}`} />
           </span>
         </button>
         </div>

@@ -37,9 +37,9 @@ export function Faq() {
                         {faq.q}
                       </span>
                       <span className="relative flex h-10 w-10 flex-none items-center justify-center">
-                        <span className={`h-0.5 w-[18px] rounded-sm transition-colors duration-300 ${isOpen ? 'bg-green' : 'bg-fg'}`} />
+                        <span className={`h-0.5 w-[18px] rounded-sm transition-colors duration-300 ${isOpen ? 'bg-leaf' : 'bg-fg'}`} />
                         <span
-                          className={`absolute h-0.5 w-[18px] rounded-sm transition-all duration-300 ${isOpen ? 'rotate-0 bg-green' : '-rotate-90 bg-fg'}`}
+                          className={`absolute h-0.5 w-[18px] rounded-sm transition-all duration-300 ${isOpen ? 'rotate-0 bg-leaf' : '-rotate-90 bg-fg'}`}
                         />
                       </span>
                     </button>

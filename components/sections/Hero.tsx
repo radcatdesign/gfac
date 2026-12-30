@@ -90,7 +90,7 @@ export function Hero() {
           </p>
 
           <div data-hero="fade" className="mt-2 flex flex-wrap items-center gap-4">
-            <Button href="/#pricing" variant="join" size="lg" className="hover:!text-on-media">
+            <Button href="/#pricing" variant="join" size="lg">
               Join for $1
             </Button>
             <Button href="/#trial" variant="outline" size="lg" className="!text-on-media">

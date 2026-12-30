@@ -11,7 +11,7 @@ export function openJoin(plan: PlanKey) {
 }
 
 const field =
-  'h-[54px] w-full border border-line bg-ink px-4 text-lg text-fg placeholder:text-mist/70 transition-colors focus:border-green focus:outline-none';
+  'h-[54px] w-full border border-line bg-ink px-4 text-lg text-fg placeholder:text-mist/70 transition-colors focus:border-leaf focus:outline-none';
 
 /**
  * The step between "pick a plan" and the club's checkout: choose a location, leave a name and email,
@@ -99,7 +99,7 @@ export function JoinModal() {
         <input name="email" type="email" aria-label="Email" autoComplete="email" required placeholder="Email" className={field} />
         <input name="company" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
 
-        <button type="submit" disabled={state === 'sending'} className="mt-1 inline-flex h-[58px] w-full items-center justify-center border border-green bg-green text-xl font-medium text-on-green transition-colors duration-[400ms] hover:bg-green/15 hover:text-fg disabled:cursor-wait disabled:opacity-70">
+        <button type="submit" disabled={state === 'sending'} className="mt-1 inline-flex h-[58px] w-full items-center justify-center border border-green bg-green text-xl font-medium text-on-green transition-colors duration-[400ms] hover:brightness-90 disabled:cursor-wait disabled:opacity-70">
           {state === 'sending' ? 'Taking you to checkout…' : 'Continue to checkout'}
         </button>
         {state === 'error' ? <p role="alert" className="m-0 text-base text-red-500">{error}</p> : null}

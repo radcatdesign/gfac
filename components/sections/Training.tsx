@@ -22,7 +22,7 @@ export function Training() {
             <div
               key={program.title}
               data-reveal
-              className={`flex flex-col gap-10 bg-ink p-10 max-[479px]:px-8 ${program.featured ? 'outline outline-1 outline-green shadow-[0_10px_80px_#68c50026]' : ''}`}
+              className={`flex flex-col gap-10 bg-ink p-10 max-[479px]:px-8 ${program.featured ? 'outline outline-1 outline-leaf shadow-[0_10px_80px_#3452ff22]' : ''}`}
             >
               <div className="flex flex-col items-start gap-8">
                 <div className="flex flex-col items-start gap-6">

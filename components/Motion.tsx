@@ -99,7 +99,7 @@ export function Motion() {
     <div
       data-progress
       aria-hidden
-      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px] origin-left scale-x-0 bg-gradient-to-r from-blue to-green"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px] origin-left scale-x-0 bg-gradient-to-r from-blue to-leaf"
     />
   );
 }

@@ -80,7 +80,7 @@ function Overview() {
         <h2 className="h-card m-0 mb-5 text-xl">Signup funnel</h2>
         <ol className="m-0 grid list-none grid-cols-4 gap-4 p-0 max-[767px]:grid-cols-2">
           {s.funnel.map((f, i) => (
-            <li key={f.name} className="border-t-2 border-green pt-3">
+            <li key={f.name} className="border-t-2 border-leaf pt-3">
               <div className="h-display text-[36px]">{f.value.toLocaleString()}</div>
               <div className="text-sm text-mist">{f.name}</div>
               {i > 0 ? <div className="mt-1 text-xs text-leaf">{top ? Math.round((f.value / top) * 100) : 0}% of visitors</div> : null}
@@ -206,7 +206,7 @@ function Heatmap() {
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {data.reach.map((n, i) => (
                 <li key={i} className="relative px-3 py-1.5 text-sm">
-                  <span className="absolute inset-y-0 left-0 bg-green/25" style={{ width: `${(n / data.visits) * 100}%` }} />
+                  <span className="absolute inset-y-0 left-0 bg-blue/15" style={{ width: `${(n / data.visits) * 100}%` }} />
                   <span className="relative flex justify-between"><span>{(i + 1) * 10}% of page</span><span>{Math.round((n / data.visits) * 100)}%</span></span>
                 </li>
               ))}

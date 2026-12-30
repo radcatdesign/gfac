@@ -26,7 +26,7 @@ export function Amenities() {
                 data-reveal
                 className="group relative flex flex-col items-start gap-[52px] overflow-hidden bg-elev p-12 transition-transform duration-[400ms] ease-out hover:-translate-y-1 max-[479px]:p-8"
               >
-                <span className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-blue to-green transition-transform duration-500 group-hover:scale-x-100" />
+                <span className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-blue to-leaf transition-transform duration-500 group-hover:scale-x-100" />
                 <Icon aria-hidden className="h-16 w-16 text-blue transition-colors duration-500 group-hover:text-leaf" strokeWidth={1.25} />
                 <div className="flex flex-col items-start gap-6">
                   <h3 className="h-card m-0">{item.title}</h3>

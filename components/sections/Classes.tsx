@@ -112,7 +112,7 @@ export function Classes() {
 
         <div className="container-site max-[991px]:hidden">
           <div className="h-px w-full bg-line">
-            <div ref={bar} className="h-px origin-left scale-x-0 bg-green" />
+            <div ref={bar} className="h-px origin-left scale-x-0 bg-leaf" />
           </div>
         </div>
       </div>

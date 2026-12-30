@@ -44,7 +44,7 @@ export function Marquee() {
             {words.map((word) => (
               <span key={word} className="flex items-center font-display text-[clamp(28px,3.4vw,52px)] font-semibold uppercase leading-none">
                 <span className="px-8">{word}</span>
-                <span className="h-3 w-3 rotate-45 bg-green" />
+                <span className="h-3 w-3 rotate-45 bg-leaf" />
               </span>
             ))}
           </div>

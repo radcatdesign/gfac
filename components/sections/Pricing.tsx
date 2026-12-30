@@ -53,7 +53,7 @@ export function Pricing() {
                 key={plan.id}
                 data-reveal
                 className={`relative flex flex-col gap-10 p-10 max-[479px]:px-8 ${
-                  plan.featured ? 'bg-navy outline outline-1 outline-green shadow-[0_10px_90px_#68c50029]' : 'bg-elev'
+                  plan.featured ? 'bg-navy outline outline-1 outline-leaf shadow-[0_10px_90px_#3452ff22]' : 'bg-elev'
                 }`}
               >
                 <div className="flex flex-col items-start gap-8">
@@ -61,7 +61,7 @@ export function Pricing() {
                     <div className="flex w-full items-center justify-between gap-4">
                       <h3 className="h-card m-0 text-[32px]">{plan.name}</h3>
                       {plan.badge ? (
-                        <span className="bg-green px-3 py-1 text-sm font-bold uppercase tracking-[0.08em] text-on-green">{plan.badge}</span>
+                        <span className="bg-leaf px-3 py-1 text-sm font-bold uppercase tracking-[0.08em] text-ink">{plan.badge}</span>
                       ) : null}
                     </div>
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">

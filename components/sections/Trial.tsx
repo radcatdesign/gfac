@@ -13,7 +13,7 @@ const ENDPOINT = process.env.NEXT_PUBLIC_TRIAL_FORM_ENDPOINT;
 type State = 'idle' | 'sending' | 'success' | 'error';
 
 const field =
-  'h-[58px] w-full border border-line bg-ink px-5 text-lg text-fg placeholder:text-mist/70 transition-colors focus:border-green focus:outline-none';
+  'h-[58px] w-full border border-line bg-ink px-5 text-lg text-fg placeholder:text-mist/70 transition-colors focus:border-leaf focus:outline-none';
 
 export function Trial() {
   const [state, setState] = useState<State>('idle');
@@ -70,7 +70,7 @@ export function Trial() {
               </div>
 
               {state === 'success' ? (
-                <div role="status" className="w-full border border-green bg-green/10 p-8">
+                <div role="status" className="w-full border border-leaf bg-leaf/10 p-8">
                   <div className="h-card mb-3 text-leaf">You are in.</div>
                   <p className="m-0 text-lg">Thanks. We will be in touch shortly with your pass. Questions before then? Call {site.phone}.</p>
                 </div>
@@ -91,7 +91,7 @@ export function Trial() {
                   <input id="trial-email" name="email" type="email" autoComplete="email" required placeholder="Email" className={field} />
 
                   <label className="flex items-start gap-3 text-sm leading-[1.45] text-mist">
-                    <input type="checkbox" name="smsConsent" value="yes" required className="mt-[3px] h-4 w-4 shrink-0 accent-[#68c500]" />
+                    <input type="checkbox" name="smsConsent" value="yes" required className="mt-[3px] h-4 w-4 shrink-0 accent-leaf" />
                     <span>
                       I agree to receive text messages from Get Fit Athletic Club. Message and data rates may apply. Message frequency
                       varies. Text STOP to opt out, HELP for help.
@@ -101,7 +101,7 @@ export function Trial() {
                   <button
                     type="submit"
                     disabled={state === 'sending'}
-                    className="mt-2 inline-flex h-[60px] w-full items-center justify-center border border-green bg-green text-xl font-medium text-on-green transition-colors duration-[400ms] hover:bg-green/15 hover:text-fg disabled:cursor-wait"
+                    className="mt-2 inline-flex h-[60px] w-full items-center justify-center border border-green bg-green text-xl font-medium text-on-green transition-colors duration-[400ms] hover:brightness-90 disabled:cursor-wait"
                   >
                     {state === 'sending' ? 'Sending…' : 'Get my free pass'}
                   </button>
