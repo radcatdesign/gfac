@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { PLAN_KEYS, PLAN_LABELS, type SignupLinks } from '@/lib/signup';
-import { classes as classCatalog } from '@/lib/site';
+import { CLASS_TYPES, DEFAULT_WEEK, type ClassRow, type DayNote } from '@/lib/schedule';
 
 type Item = { name: string; value: number };
 type Stats = { days: number; visitors: number; views: number; leads: number; avgScroll: number; daily: { day: string; views: number; visitors: number }[]; referrers: Item[]; devices: Item[]; pages: Item[]; targets: Item[]; funnel: Item[] };
 type Lead = { id: number; created_at: string; first_name: string; last_name: string; email: string; plan: string; location: string; source: string | null };
-type ClassRow = { day: number; start_time: string; duration: number; name: string; instructor: string | null; room: string | null };
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const CLASS_NAMES = [...new Set([...DEFAULT_WEEK.map((c) => c.name), ...CLASS_TYPES.map((t) => t.name)])].sort();
 const TABS = ['Overview', 'Leads', 'Heatmap', 'Schedule', 'Signup links'] as const;
 const input = 'h-10 w-full border border-line bg-ink px-3 text-base text-fg focus:border-blue focus:outline-none';
 const btn = 'inline-flex h-10 items-center justify-center border border-blue bg-blue px-5 text-base font-medium text-on-blue transition-colors hover:bg-blue/80 disabled:opacity-60';
@@ -220,17 +220,23 @@ function Heatmap() {
 
 function Schedule() {
   const [rows, setRows] = useState<ClassRow[] | null>(null);
+  const [notes, setNotes] = useState<DayNote[]>([]);
+  const [saved, setSaved] = useState(true);
   const [note, setNote] = useState('');
   useEffect(() => {
-    api<{ classes: ClassRow[] }>('/api/schedule').then((d) => setRows(d.classes)).catch(() => setRows([]));
+    api<{ classes: ClassRow[]; notes: DayNote[]; saved: boolean }>('/api/schedule')
+      .then((d) => { setRows(d.classes); setNotes(d.notes); setSaved(d.saved); })
+      .catch(() => setRows([]));
   }, []);
   if (!rows) return <p className="text-mist">Loading…</p>;
   const set = (i: number, patch: Partial<ClassRow>) => setRows(rows.map((r, k) => (k === i ? { ...r, ...patch } : r)));
   const save = async () => {
     setNote('Saving…');
     try {
-      const d = await api<{ classes: ClassRow[] }>('/api/schedule', { method: 'PUT', body: JSON.stringify({ classes: rows }) });
+      const d = await api<{ classes: ClassRow[]; notes: DayNote[] }>('/api/schedule', { method: 'PUT', body: JSON.stringify({ classes: rows, notes }) });
       setRows(d.classes);
+      setNotes(d.notes);
+      setSaved(true);
       setNote('Saved. The public schedule page is updated.');
     } catch (e) {
       setNote(e instanceof Error ? e.message : 'Could not save.');
@@ -238,11 +244,30 @@ function Schedule() {
   };
   return (
     <div className="flex flex-col gap-4">
-      <datalist id="class-names">{classCatalog.map((c) => <option key={c.name} value={c.name} />)}</datalist>
+      <datalist id="class-names">{CLASS_NAMES.map((n) => <option key={n} value={n} />)}</datalist>
+      {saved ? null : <p className="m-0 border-l-4 border-blue bg-elev px-4 py-3 text-sm">This is the built-in December schedule. Change anything and press Save to make it yours.</p>}
       <div className="flex flex-wrap items-center gap-3">
         <button onClick={save} className={btn}>Save schedule</button>
         <a href="/schedule" target="_blank" className={ghost}>View public page</a>
         <span className="text-sm text-mist">{note}</span>
+      </div>
+      <div className={card}>
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="h-card m-0 text-xl">Closures and notes</h2>
+          <button onClick={() => setNotes([...notes, { date: '', note: '', closed: true }])} className={ghost}>Add date</button>
+        </div>
+        <p className="m-0 mb-4 text-sm text-mist">Holidays and one-off changes. A closed date hides that day's classes on the public page.</p>
+        <div className="flex flex-col gap-2">
+          {notes.map((n, i) => (
+            <div key={i} className="grid grid-cols-[170px_1fr_110px_40px] items-center gap-2 max-[767px]:grid-cols-2">
+              <input type="date" aria-label="Date" value={n.date} onChange={(e) => setNotes(notes.map((x, k) => (k === i ? { ...x, date: e.target.value } : x)))} className={input} />
+              <input aria-label="Note" placeholder="What members should know" value={n.note} onChange={(e) => setNotes(notes.map((x, k) => (k === i ? { ...x, note: e.target.value } : x)))} className={input} />
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={n.closed} onChange={(e) => setNotes(notes.map((x, k) => (k === i ? { ...x, closed: e.target.checked } : x)))} /> Closed</label>
+              <button onClick={() => setNotes(notes.filter((_, k) => k !== i))} aria-label="Remove note" className={`${ghost} px-0`}>×</button>
+            </div>
+          ))}
+          {!notes.length ? <p className="m-0 text-sm text-mist">No dated notes.</p> : null}
+        </div>
       </div>
       {DAYS.map((day, d) => (
         <div key={day} className={card}>

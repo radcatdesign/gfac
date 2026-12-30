@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/oswald';
 
+/* dark: follows the site's own theme switch, not the device setting. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 /* Brand tokens. Blue, green and navy are taken from the live getfitathleticclub.com styles. */
 @theme {
   --color-ink: #050b12;
