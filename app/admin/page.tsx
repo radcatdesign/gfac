@@ -3,26 +3,15 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { PLAN_KEYS, PLAN_LABELS, type SignupLinks } from '@/lib/signup';
 import { CLASS_TYPES, DEFAULT_WEEK, type ClassRow, type DayNote } from '@/lib/schedule';
+import { api, btn, card, ghost, input, type Item } from './shared';
+import { Campaigns, Realtime, Subscribers } from './more';
 
-type Item = { name: string; value: number };
 type Stats = { days: number; visitors: number; views: number; leads: number; avgScroll: number; daily: { day: string; views: number; visitors: number }[]; referrers: Item[]; devices: Item[]; pages: Item[]; targets: Item[]; funnel: Item[] };
-type Lead = { id: number; created_at: string; first_name: string; last_name: string; email: string; plan: string; location: string; source: string | null };
+type Lead = { id: number; created_at: string; first_name: string; last_name: string; email: string; plan: string; location: string; source: string | null; campaign: string | null };
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const CLASS_NAMES = [...new Set([...DEFAULT_WEEK.map((c) => c.name), ...CLASS_TYPES.map((t) => t.name)])].sort();
-const TABS = ['Overview', 'Leads', 'Heatmap', 'Schedule', 'Signup links'] as const;
-const input = 'h-10 w-full border border-line bg-ink px-3 text-base text-fg focus:border-blue focus:outline-none';
-const btn = 'inline-flex h-10 items-center justify-center border border-blue bg-blue px-5 text-base font-medium text-on-blue transition-colors hover:bg-blue/80 disabled:opacity-60';
-const ghost = 'inline-flex h-10 items-center justify-center border border-line px-4 text-base text-fg transition-colors hover:border-blue';
-const card = 'bg-elev p-6';
-
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, { ...init, headers: { 'Content-Type': 'application/json' } });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error || `Request failed (${res.status})`);
-  return body as T;
-}
-
+const TABS = ['Overview', 'Real time', 'Campaigns', 'Leads', 'Subscribers', 'Heatmap', 'Class schedule', 'Membership links'] as const;
 function Bars({ items, unit = '' }: { items: Item[]; unit?: string }) {
   const max = Math.max(1, ...items.map((i) => i.value));
   if (!items.length) return <p className="m-0 text-sm text-mist">No data yet.</p>;
@@ -107,13 +96,13 @@ function Leads() {
   return (
     <div className={card}>
       <div className="mb-5 flex items-center justify-between gap-4">
-        <h2 className="h-card m-0 text-xl">{leads.length.toLocaleString()} leads</h2>
+        <h2 className="h-card m-0 text-xl">{leads.length.toLocaleString()} {leads.length === 1 ? 'lead' : 'leads'}</h2>
         <a href="/api/leads?format=csv" className={ghost}>Download CSV</a>
       </div>
       <p className="m-0 mb-5 text-sm text-mist">Everyone who filled in the join popup. Check these against ABC to see who never finished signing up.</p>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] border-collapse text-left text-sm">
-          <thead><tr className="border-b border-line text-mist">{['When', 'Name', 'Email', 'Plan', 'Location', 'Came from'].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
+        <table className="w-full min-w-[860px] border-collapse text-left text-sm">
+          <thead><tr className="border-b border-line text-mist">{['When', 'Name', 'Email', 'Plan', 'Location', 'Came from', 'Campaign'].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
           <tbody>
             {leads.map((l) => (
               <tr key={l.id} className="border-b border-line/60">
@@ -123,6 +112,7 @@ function Leads() {
                 <td className="px-3 py-2">{PLAN_LABELS[l.plan as keyof typeof PLAN_LABELS] || l.plan}</td>
                 <td className="px-3 py-2 capitalize">{l.location}</td>
                 <td className="px-3 py-2">{l.source || 'Direct'}</td>
+                <td className="px-3 py-2">{l.campaign || ''}</td>
               </tr>
             ))}
           </tbody>
@@ -249,6 +239,7 @@ function Schedule() {
       <div className="flex flex-wrap items-center gap-3">
         <button onClick={save} className={btn}>Save schedule</button>
         <a href="/schedule" target="_blank" className={ghost}>View public page</a>
+        <a href="/schedule/pdf" className={ghost}>Download PDF</a>
         <span className="text-sm text-mist">{note}</span>
       </div>
       <div className={card}>
@@ -387,7 +378,7 @@ export default function Admin() {
         </div>
       </header>
       <div className="mx-auto max-w-[1500px] p-6">
-        {tab === 'Overview' ? <Overview /> : tab === 'Leads' ? <Leads /> : tab === 'Heatmap' ? <Heatmap /> : tab === 'Schedule' ? <Schedule /> : <Links />}
+        {tab === 'Overview' ? <Overview /> : tab === 'Real time' ? <Realtime /> : tab === 'Campaigns' ? <Campaigns /> : tab === 'Leads' ? <Leads /> : tab === 'Subscribers' ? <Subscribers /> : tab === 'Heatmap' ? <Heatmap /> : tab === 'Class schedule' ? <Schedule /> : <Links />}
       </div>
     </main>
   );

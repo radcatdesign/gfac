@@ -50,6 +50,27 @@ create table if not exists settings (
   key text primary key,
   value jsonb not null
 );
+alter table events add column if not exists campaign text;
+alter table leads add column if not exists campaign text;
+create index if not exists events_campaign on events (campaign, ts);
+create table if not exists campaigns (
+  id serial primary key,
+  created_at timestamptz not null default now(),
+  name text not null,
+  slug text not null unique,
+  source text,
+  medium text,
+  path text not null default '/',
+  notes text
+);
+create table if not exists subscribers (
+  id serial primary key,
+  created_at timestamptz not null default now(),
+  email text not null unique,
+  first_name text,
+  token text not null,
+  source text
+);
 `;
 
 let ready: Promise<Query> | null = null;

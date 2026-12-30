@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { loadSchedule } from '@/lib/server/schedule';
+import { Download } from 'lucide-react';
 import { ScheduleView } from '@/components/ScheduleView';
+import { ScheduleSubscribe } from '@/components/ScheduleSubscribe';
 import { Button } from '@/components/ui/Button';
 import { Tag } from '@/components/ui/Tag';
 
@@ -19,8 +21,13 @@ export default async function SchedulePage() {
           <Tag>class schedule</Tag>
           <h1 className="h-display m-0 text-[clamp(44px,6vw,92px)]">Put it on your calendar.</h1>
           <p className="m-0 max-w-[620px] text-mist">Every class is unlimited with Premier. Pick a time, show up, and let the room do the rest.</p>
+          <Button href="/schedule/pdf" variant="outline" data-track="Download schedule PDF" className="gap-3 max-[479px]:h-12 max-[479px]:px-5 max-[479px]:text-base">
+            <Download aria-hidden className="h-5 w-5" strokeWidth={1.75} />
+            Download the schedule (PDF)
+          </Button>
         </div>
         <ScheduleView classes={classes} notes={notes} />
+        <ScheduleSubscribe />
         <div className="flex flex-wrap gap-4">
           <Button href="/#trial" variant="trial">Try a class free</Button>
           <Button href="/#pricing" variant="outline">See membership plans</Button>

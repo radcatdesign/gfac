@@ -45,6 +45,7 @@ export const links = {
 export const nav = [
   { label: 'Amenities', href: '/#amenities' },
   { label: 'Classes', href: '/#classes' },
+  { label: 'Class schedule', href: links.schedule },
   { label: 'Training', href: '/#training' },
   { label: 'Results', href: '/#results' },
   { label: 'Pricing', href: '/#pricing' },

@@ -28,10 +28,11 @@ export async function POST(req: Request) {
   // A database problem must never stand between a visitor and the checkout: log it and send them on.
   try {
     const visitor = await visitorId();
-    await sql('insert into leads (first_name, last_name, email, phone, plan, location, visitor, source) values ($1,$2,$3,$4,$5,$6,$7,$8)', [
-      first, last, email, clean(body.phone, 40) || null, plan, location, visitor, clean(body.source, 120) || null,
+    const campaign = clean(body.campaign, 60).toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || null;
+    await sql('insert into leads (first_name, last_name, email, phone, plan, location, visitor, source, campaign) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)', [
+      first, last, email, clean(body.phone, 40) || null, plan, location, visitor, clean(body.source, 120) || null, campaign,
     ]);
-    await sql("insert into events (type, path, visitor, target) values ('lead', '/', $1, $2)", [visitor, `${location}:${plan}`]);
+    await sql("insert into events (type, path, visitor, target, campaign) values ('lead', '/', $1, $2, $3)", [visitor, `${location}:${plan}`, campaign]);
   } catch (err) {
     console.error('LEAD NOT SAVED', { plan, location, error: String(err) });
     return Response.json({ redirectUrl, saved: false });
@@ -42,9 +43,9 @@ export async function POST(req: Request) {
 /** Admin: the leads list, as JSON or a CSV download. */
 export async function GET(req: Request) {
   if (!(await isAdmin())) return unauthorized();
-  const rows = await sql('select id, created_at, first_name, last_name, email, phone, plan, location, source from leads order by created_at desc limit 5000');
+  const rows = await sql('select id, created_at, first_name, last_name, email, phone, plan, location, source, campaign from leads order by created_at desc limit 5000');
   if (new URL(req.url).searchParams.get('format') !== 'csv') return Response.json({ leads: rows });
-  const cols = ['created_at', 'first_name', 'last_name', 'email', 'phone', 'plan', 'location', 'source'];
+  const cols = ['created_at', 'first_name', 'last_name', 'email', 'phone', 'plan', 'location', 'source', 'campaign'];
   const cell = (v: unknown) => {
     const s = v instanceof Date ? v.toISOString() : String(v ?? '');
     // Leading = + - @ would run as a formula when the file is opened in a spreadsheet.

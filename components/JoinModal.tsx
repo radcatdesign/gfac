@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ChevronDown, X } from 'lucide-react';
 import { PLAN_LABELS, type PlanKey } from '@/lib/signup';
-import { track } from '@/components/Tracker';
+import { track, currentCampaign } from '@/components/Tracker';
 
 /** Open the popup from anywhere: openJoin('premier'). */
 export function openJoin(plan: PlanKey) {
@@ -49,7 +49,7 @@ export function JoinModal() {
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, plan, source: document.referrer ? new URL(document.referrer).hostname : '' }),
+        body: JSON.stringify({ ...data, plan, campaign: currentCampaign(), source: document.referrer ? new URL(document.referrer).hostname : '' }),
       });
       const body = await res.json();
       if (!res.ok || !body.redirectUrl) throw new Error(body.error || 'Something went wrong.');

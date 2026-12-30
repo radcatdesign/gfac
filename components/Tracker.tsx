@@ -2,7 +2,28 @@
 
 import { useEffect } from 'react';
 
-type Ev = { type: string; path: string; device: string; referrer?: string; x?: number; y?: number; target?: string; value?: number };
+type Ev = { type: string; path: string; device: string; campaign?: string; referrer?: string; x?: number; y?: number; target?: string; value?: number };
+
+const tag = (v: string | null) => (v || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+const tracking = () => {
+  const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+  return !(nav.doNotTrack === '1' || nav.globalPrivacyControl);
+};
+
+/**
+ * The campaign a visitor arrived from (utm_campaign in the link). It is kept for this browser tab only,
+ * so a signup two pages later still counts toward the campaign. It is a label for the link, never the person.
+ */
+export function currentCampaign() {
+  try {
+    if (!tracking()) return '';
+    const fromLink = tag(new URLSearchParams(location.search).get('utm_campaign'));
+    if (fromLink) sessionStorage.setItem('gf-campaign', fromLink);
+    return fromLink || sessionStorage.getItem('gf-campaign') || '';
+  } catch {
+    return '';
+  }
+}
 
 /** Send a custom event from anywhere: track('popup_open', 'premier'). */
 export function track(type: string, target?: string) {
@@ -10,14 +31,15 @@ export function track(type: string, target?: string) {
 }
 
 /**
- * First-party, cookieless analytics. Nothing is stored in the browser and no IP address is kept.
+ * First-party, cookieless analytics. No IP address is kept, and the only thing held in the browser is the
+ * campaign label of the link someone arrived on, for that tab.
  * Honours Do Not Track and Global Privacy Control, and stays off inside the admin panel and its heatmap preview.
  */
 export function Tracker() {
   useEffect(() => {
-    const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
     const path = location.pathname;
-    if (path.startsWith('/admin') || location.search.includes('heatmap=1') || nav.doNotTrack === '1' || nav.globalPrivacyControl) return;
+    if (path.startsWith('/admin') || location.search.includes('heatmap=1') || !tracking()) return;
+    const campaign = currentCampaign() || undefined;
 
     const device = window.innerWidth < 992 ? 'mobile' : 'desktop';
     const queue: Ev[] = [];
@@ -29,7 +51,7 @@ export function Tracker() {
         fetch('/api/track', { method: 'POST', body, headers: { 'Content-Type': 'application/json' }, keepalive: true }).catch(() => {});
       }
     };
-    const push = (e: Omit<Ev, 'path' | 'device'>) => queue.push({ ...e, path, device });
+    const push = (e: Omit<Ev, 'path' | 'device' | 'campaign'>) => queue.push({ ...e, path, device, campaign });
 
     let referrer = '';
     try {

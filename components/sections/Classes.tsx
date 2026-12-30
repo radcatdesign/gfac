@@ -88,7 +88,8 @@ export function Classes() {
             {classes.map((item, i) => (
               <article
                 key={item.name}
-                className="group relative h-[min(54vh,540px)] min-h-[380px] w-[min(78vw,420px)] shrink-0 snap-start overflow-hidden bg-elev text-on-media"
+                tabIndex={0}
+                className="group relative h-[min(54vh,540px)] min-h-[380px] w-[min(78vw,420px)] shrink-0 snap-start overflow-hidden bg-elev text-on-media focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-on-media"
               >
                 <img
                   data-class-img
@@ -98,12 +99,16 @@ export function Classes() {
                   className="absolute inset-y-0 -left-[12%] h-full w-[124%] max-w-none object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                 />
                 <div className="absolute inset-0 bg-[linear-gradient(#050b1200_30%,#050b12e6_86%)]" />
+                <div className="absolute inset-0 bg-[#050b12] opacity-0 transition-opacity duration-500 [@media(hover:hover)]:group-hover:opacity-40 [@media(hover:hover)]:group-focus-visible:opacity-40" />
                 <div className="absolute left-6 top-6 font-display text-sm tracking-[0.2em] text-on-media/80">
                   {String(i + 1).padStart(2, '0')} / {String(classes.length).padStart(2, '0')}
                 </div>
-                <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3 p-8">
+                <div className="absolute inset-x-0 bottom-0 flex flex-col p-8">
                   <h3 className="h-card m-0 text-[30px]">{item.name}</h3>
-                  <p className="m-0 text-lg text-on-media/85">{item.body}</p>
+                  {/* Screens with a mouse: the description opens on hover or keyboard focus. Touch screens: always shown. */}
+                  <div className="grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-500 ease-out [@media(hover:hover)]:grid-rows-[0fr] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:grid-rows-[1fr] [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:grid-rows-[1fr] [@media(hover:hover)]:group-focus-visible:opacity-100">
+                    <p className="m-0 overflow-hidden text-lg text-on-media/85"><span className="block pt-3">{item.body}</span></p>
+                  </div>
                 </div>
               </article>
             ))}
