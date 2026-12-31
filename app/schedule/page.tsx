@@ -21,7 +21,7 @@ export default async function SchedulePage() {
           <Tag>class schedule</Tag>
           <h1 className="h-display m-0 text-[clamp(44px,6vw,92px)]">Put it on your calendar.</h1>
           <p className="m-0 max-w-[620px] text-mist">Every class is unlimited with Premier. Pick a time, show up, and let the room do the rest.</p>
-          <Button href="/schedule/pdf" variant="outline" data-track="Download schedule PDF" className="gap-3 max-[479px]:h-12 max-[479px]:px-5 max-[479px]:text-base">
+          <Button href="/schedule/pdf" variant="outline" data-track="Download schedule PDF" className="gap-3 max-[479px]:h-12 max-[479px]:w-full max-[479px]:gap-2 max-[479px]:px-3 max-[479px]:text-[15px]">
             <Download aria-hidden className="h-5 w-5" strokeWidth={1.75} />
             Download the schedule (PDF)
           </Button>

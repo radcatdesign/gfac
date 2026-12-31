@@ -47,12 +47,12 @@ export function ScheduleView({ classes, notes }: { classes: ClassRow[]; notes: D
     <div className="flex flex-col gap-16">
       <section aria-label="Weekly schedule" className="flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <button onClick={() => shift(-1)} aria-label="Previous week" className="flex h-11 w-11 items-center justify-center border border-line text-xl hover:border-blue">‹</button>
-            <div className="min-w-[210px] text-center font-display text-xl uppercase">
+          <div className="flex items-center gap-2 max-[479px]:w-full">
+            <button onClick={() => shift(-1)} aria-label="Previous week" className="flex h-11 w-11 shrink-0 items-center justify-center border border-line text-xl hover:border-blue">‹</button>
+            <div className="min-w-[210px] text-center font-display text-xl uppercase max-[479px]:min-w-0 max-[479px]:flex-1 max-[479px]:text-lg">
               {monday ? `Week of ${monday.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}` : 'This week'}
             </div>
-            <button onClick={() => shift(1)} aria-label="Next week" className="flex h-11 w-11 items-center justify-center border border-line text-xl hover:border-blue">›</button>
+            <button onClick={() => shift(1)} aria-label="Next week" className="flex h-11 w-11 shrink-0 items-center justify-center border border-line text-xl hover:border-blue">›</button>
           </div>
           <div role="group" aria-label="Filter by intensity" className="flex flex-wrap gap-2">
             {(['All', ...usedLevels] as const).map((l) => (

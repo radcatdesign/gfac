@@ -22,16 +22,26 @@ export const DEFAULT_WEEK: ClassRow[] = [
 
 export const DEFAULT_NOTES: DayNote[] = [{ date: '2026-12-25', note: 'Merry Christmas! No classes today.', closed: true }];
 
-/** Class types the club has described, with its own intensity labels. A class with no match simply shows no label. */
+/**
+ * The club's class guide: every class it describes, with its own intensity labels and wording.
+ * A class on the schedule picks up its label from the first entry whose pattern matches its name.
+ * A class with no match simply shows no label.
+ */
 export const CLASS_TYPES: { match: RegExp; name: string; level: Level; body: string }[] = [
-  { match: /cardio.?\/?.?dance/i, name: 'Cardio Dance', level: 'Moderate', body: 'Easy-to-follow dance moves set to upbeat music. No experience needed.' },
-  { match: /chair yoga/i, name: 'Chair Yoga', level: 'Gentle', body: 'Everything yoga gives you, with a chair for support. Strength and flexibility at any level.' },
-  { match: /silver ?sneakers|^ss /i, name: 'SilverSneakers®', level: 'Gentle', body: 'A social workout that builds strength, balance and coordination at your own pace.' },
-  { match: /full body/i, name: 'Full Body', level: 'Strength', body: 'Head-to-toe strength and conditioning that hits every major muscle group.' },
-  { match: /line danc/i, name: 'Line Dancing', level: 'Moderate', body: 'Step, turn and groove your way fit with classic and modern line dances. All levels.' },
-  { match: /tai chi/i, name: 'Tai Chi', level: 'Mind & Body', body: 'Slow, meditative movement for balance, flexibility and calm.' },
-  { match: /^yoga/i, name: 'Yoga', level: 'Mind & Body', body: 'Mindful movement and breath. You leave longer, looser and more centered.' },
-  { match: /^zumba/i, name: 'Zumba®', level: 'Moderate', body: 'A Latin-inspired dance party that feels more like a celebration than a workout.' },
+  { match: /cardio.?\/?.?dance/i, name: 'Cardio Dance', level: 'Moderate', body: 'Get your heart pumping with easy-to-follow dance moves set to upbeat music. No experience needed!' },
+  { match: /chair yoga/i, name: 'Chair Yoga', level: 'Gentle', body: 'All the benefits of yoga with the support of a chair. Build strength and flexibility at any level.' },
+  { match: /silver ?sneakers|^ss /i, name: 'SilverSneakers®', level: 'Gentle', body: 'A fun, social workout to increase strength, balance, and coordination at your own pace.' },
+  { match: /every\s?body fit/i, name: 'Everybody Fit', level: 'Moderate', body: '30 min cardio paired with range of motion and balance training. Built for every body.' },
+  { match: /full body/i, name: 'Full Body', level: 'Strength', body: 'Head-to-toe strength and conditioning hitting every major muscle group. Zero shortcuts.' },
+  { match: /hiit/i, name: 'HIIT', level: 'Intense', body: 'High-Intensity Interval Training. Short bursts of all-out effort. Max results, min time.' },
+  { match: /hula/i, name: 'Hula Honeys', level: 'Moderate', body: 'Hula-inspired moves that tone your core and put a smile on your face. Grass skirt optional!' },
+  { match: /line danc/i, name: 'Line Dancing', level: 'Moderate', body: 'Step, turn, and groove to fitness with classic and modern line dances. All levels.' },
+  { match: /stretch/i, name: 'Stretch & Reset', level: 'Gentle', body: 'A calming way to start your week. Slow, intentional stretches that release tension, restore mobility, and quiet the mind.' },
+  { match: /strong nation|zumba.{0,4}strong/i, name: 'Strong Nation', level: 'Intense', body: 'Music-driven high-intensity bodyweight training synced to the beat. Not for the faint of heart.' },
+  { match: /tai chi/i, name: 'Tai Chi', level: 'Mind & Body', body: 'Gentle, meditative movements that improve balance, flexibility, and inner calm.' },
+  { match: /upper|lower body/i, name: 'Upper / Lower', level: 'Strength', body: 'Targeted strength training that sculpts and tones, one half at a time.' },
+  { match: /^yoga/i, name: 'Yoga', level: 'Mind & Body', body: 'Mindful movement and breathwork. Leave feeling longer, looser, and more centered.' },
+  { match: /^zumba/i, name: 'Zumba®', level: 'Moderate', body: 'A Latin-inspired dance-fitness party that feels more like a celebration than a workout!' },
 ];
 
 export const LEVELS: Level[] = ['Gentle', 'Moderate', 'Strength', 'Intense', 'Mind & Body'];

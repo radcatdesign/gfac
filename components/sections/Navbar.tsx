@@ -31,6 +31,24 @@ export function Navbar() {
   const overHero = usePathname() === '/';
   const openRef = useRef(false);
   const barRef = useRef<HTMLElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  // Safety net: whatever the screen, zoom or browser text size, if the full menu does not fit inside the page
+  // margins the bar switches to the menu button instead of running past them.
+  useEffect(() => {
+    const bar = barRef.current;
+    const row = rowRef.current;
+    if (!bar || !row) return;
+    const fit = () => {
+      bar.dataset.tight = 'false';
+      bar.dataset.tight = row.scrollWidth > row.clientWidth + 1 ? 'true' : 'false';
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(row);
+    document.fonts?.ready.then(fit).catch(() => {});
+    return () => watch.disconnect();
+  }, []);
   openRef.current = open;
 
   useEffect(() => {
@@ -56,10 +74,10 @@ export function Navbar() {
       data-scrolled="false"
       className={`group/bar fixed inset-x-0 top-0 z-50 h-[88px] border-b ${overHero ? 'text-on-media data-[scrolled=true]:text-fg' : 'text-fg'} border-transparent transition-[background-color,border-color,height] duration-500 data-[scrolled=true]:h-[72px] data-[scrolled=true]:border-line data-[scrolled=true]:bg-ink/95 data-[scrolled=true]:backdrop-blur-xl max-[767px]:h-[72px]`}
     >
-      <div className="container-site flex h-full items-center justify-between">
+      <div ref={rowRef} className="container-site flex h-full items-center justify-between">
         <Logo />
 
-        <nav aria-label="Main" className="flex items-center max-[1099px]:hidden">
+        <nav aria-label="Main" className="flex items-center group-data-[tight=true]/bar:hidden max-[1099px]:hidden">
           {nav.map((item) => (
             <a
               key={item.href}
@@ -79,7 +97,7 @@ export function Navbar() {
           </Button>
         </nav>
 
-        <div className="hidden items-center gap-2 max-[1099px]:flex">
+        <div className="hidden items-center gap-2 group-data-[tight=true]/bar:flex max-[1099px]:flex">
           <ThemeToggle />
         <button
           type="button"
@@ -100,7 +118,7 @@ export function Navbar() {
 
       <div
         data-menu-open={open ? '' : undefined}
-        className={`absolute inset-x-3 top-[80px] hidden max-h-[calc(100svh-100px)] overflow-y-auto border border-line bg-elev p-8 text-fg transition-all duration-300 max-[1099px]:block ${
+        className={`absolute inset-x-6 top-[80px] hidden max-h-[calc(100svh-100px)] overflow-y-auto border border-line bg-elev p-8 text-fg transition-all duration-300 group-data-[tight=true]/bar:block max-[1099px]:block max-[479px]:inset-x-4 max-[479px]:p-6 ${
           open ? 'pointer-events-auto translate-y-0 opacity-100' : 'pointer-events-none -translate-y-3 opacity-0'
         }`}
       >

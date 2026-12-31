@@ -1,11 +1,11 @@
 import 'server-only';
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type RGB } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
-import { DAYS, clock, typeFor, type ClassRow, type DayNote, type Level } from '@/lib/schedule';
+import { CLASS_TYPES, DAYS, clock, typeFor, type ClassRow, type DayNote, type Level } from '@/lib/schedule';
 import { site } from '@/lib/site';
 import { OSWALD_BOLD_BASE64 } from '@/lib/server/oswaldFont';
 
-/** The weekly class schedule as a one-page, print-ready PDF in the club's colours and type. */
+/** The class schedule as a print-ready PDF in the club's colours and type: the week on page 1, the class guide on page 2. */
 
 const hex = (h: string): RGB => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
 const NAVY = hex('#0a2439');
@@ -65,7 +65,7 @@ function spaced(page: PDFPage, text: string, x: number, y: number, size: number,
 }
 const spacedWidth = (text: string, size: number, font: PDFFont, tracking: number) => font.widthOfTextAtSize(text, size) + tracking * Math.max(0, text.length - 1);
 
-export async function buildSchedulePdf({ classes, notes, host, now = new Date() }: { classes: ClassRow[]; notes: DayNote[]; host: string; now?: Date }) {
+export async function buildSchedulePdf({ classes, notes, now = new Date() }: { classes: ClassRow[]; notes: DayNote[]; now?: Date }) {
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
   const display = await doc.embedFont(Buffer.from(OSWALD_BOLD_BASE64, 'base64'));
@@ -75,32 +75,40 @@ export async function buildSchedulePdf({ classes, notes, host, now = new Date() 
   doc.setTitle(`${site.name} class schedule, ${month}`);
   doc.setAuthor(site.name);
   doc.setSubject('Weekly group fitness class schedule');
-  const page = doc.addPage([W, H]);
-
-  // Header band
   const bandH = 92;
-  page.drawRectangle({ x: 0, y: H - bandH, width: W, height: bandH, color: NAVY });
-  page.drawRectangle({ x: 0, y: H - bandH - 4, width: W, height: 4, color: BLUE });
-  page.drawRectangle({ x: 0, y: H - bandH - 4, width: 132, height: 4, color: GREEN });
-  let x = M;
-  const markY = H - 60;
-  for (const [text, color] of [['GET', WHITE], ['/', GREEN], ['FIT', WHITE]] as const) {
-    page.drawText(text, { x, y: markY, size: 36, font: display, color });
-    x += display.widthOfTextAtSize(text, 36) - 0.5;
-  }
-  page.drawRectangle({ x: x + 11, y: markY - 2, width: 0.6, height: 28, color: WHITE, opacity: 0.35 });
-  spaced(page, 'ATHLETIC', x + 22, markY + 14, 7.5, bold, WHITE, 1.6, 0.8);
-  spaced(page, 'CLUB', x + 22, markY + 3, 7.5, bold, WHITE, 1.6, 0.8);
-  const title = 'CLASS SCHEDULE';
-  page.drawText(title, { x: W - M - display.widthOfTextAtSize(title, 30), y: H - 52, size: 30, font: display, color: WHITE });
-  const sub = month.toUpperCase();
-  spaced(page, sub, W - M - spacedWidth(sub, 9, bold, 1.8), H - 70, 9, bold, GREEN, 1.8);
+
+  /** The navy band across the top of every page: wordmark left, page title right. */
+  const header = (page: PDFPage, title: string, sub: string) => {
+    page.drawRectangle({ x: 0, y: H - bandH, width: W, height: bandH, color: NAVY });
+    page.drawRectangle({ x: 0, y: H - bandH - 4, width: W, height: 4, color: BLUE });
+    page.drawRectangle({ x: 0, y: H - bandH - 4, width: 132, height: 4, color: GREEN });
+    let x = M;
+    const markY = H - 60;
+    for (const [text, color] of [['GET', WHITE], ['/', GREEN], ['FIT', WHITE]] as const) {
+      page.drawText(text, { x, y: markY, size: 36, font: display, color });
+      x += display.widthOfTextAtSize(text, 36) - 0.5;
+    }
+    page.drawRectangle({ x: x + 11, y: markY - 2, width: 0.6, height: 28, color: WHITE, opacity: 0.35 });
+    spaced(page, 'ATHLETIC', x + 22, markY + 14, 7.5, bold, WHITE, 1.6, 0.8);
+    spaced(page, 'CLUB', x + 22, markY + 3, 7.5, bold, WHITE, 1.6, 0.8);
+    page.drawText(title, { x: W - M - display.widthOfTextAtSize(title, 30), y: H - 52, size: 30, font: display, color: WHITE });
+    spaced(page, sub, W - M - spacedWidth(sub, 9, bold, 1.8), H - 70, 9, bold, GREEN, 1.8);
+  };
+  const footTop = 50;
+  /** Club name, address and phone along the bottom of every page. */
+  const footer = (page: PDFPage, right: string) => {
+    page.drawRectangle({ x: M, y: footTop, width: W - 2 * M, height: 0.75, color: RULE });
+    page.drawText(plain(`${site.name}  ·  ${site.address.street} ${site.address.cityLine}  ·  ${site.phone}`), { x: M, y: footTop - 16, size: 8, font: bold, color: NAVY });
+    page.drawText(plain(right), { x: W - M - body.widthOfTextAtSize(plain(right), 8), y: footTop - 16, size: 8, font: body, color: MIST });
+  };
+
+  const page = doc.addPage([W, H]);
+  header(page, 'CLASS SCHEDULE', month.toUpperCase());
 
   // What goes at the bottom decides how tall the grid can be.
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(now); // YYYY-MM-DD
   const until = new Date(now.getTime() + 45 * 86400000).toISOString().slice(0, 10);
   const upcoming = notes.filter((n) => n.date >= today && n.date <= until).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
-  const footTop = 50;
   const legendY = 64;
   const notesH = upcoming.length ? 14 + upcoming.length * 12 : 0;
   const gridBottom = legendY + 18 + (notesH ? notesH + 10 : 0);
@@ -192,12 +200,32 @@ export async function buildSchedulePdf({ classes, notes, host, now = new Date() 
   const aside = plain([quiet.length ? `No classes on ${quiet.join(' or ')}.` : '', 'Every class is unlimited with Premier.'].filter(Boolean).join('  '));
   page.drawText(aside, { x: W - M - body.widthOfTextAtSize(aside, 8), y: legendY + 0.5, size: 8, font: body, color: MIST });
 
-  // Footer
-  page.drawRectangle({ x: M, y: footTop, width: W - 2 * M, height: 0.75, color: RULE });
-  const where = plain(`${site.name}  ·  ${site.address.street} ${site.address.cityLine}  ·  ${site.phone}`);
-  page.drawText(where, { x: M, y: footTop - 16, size: 8, font: bold, color: NAVY });
-  const latest = plain(`Times can change. Latest schedule: ${host}/schedule`);
-  page.drawText(latest, { x: W - M - body.widthOfTextAtSize(latest, 8), y: footTop - 16, size: 8, font: body, color: MIST });
+  footer(page, 'Class descriptions on the next page.');
+
+  // Page 2: the class guide. Every class the club describes, with its intensity and what to expect.
+  const guide = doc.addPage([W, H]);
+  header(guide, 'FIND YOUR CLASS', 'ALL FITNESS LEVELS WELCOME');
+  const perRow = 5;
+  const gGap = 10;
+  const rowsN = Math.ceil(CLASS_TYPES.length / perRow);
+  const gTop = H - bandH - 4 - 22;
+  const cardW = (W - 2 * M - gGap * (perRow - 1)) / perRow;
+  const cardH = Math.min(150, (gTop - (footTop + 18) - gGap * (rowsN - 1)) / rowsN);
+  CLASS_TYPES.forEach((type, i) => {
+    const cx = M + (i % perRow) * (cardW + gGap);
+    const top = gTop - Math.floor(i / perRow) * (cardH + gGap);
+    const tone = LEVEL[type.level];
+    guide.drawRectangle({ x: cx, y: top - cardH, width: cardW, height: cardH, color: PALE });
+    guide.drawRectangle({ x: cx, y: top - 3, width: cardW, height: 3, color: tone });
+    const tx = cx + 12;
+    spaced(guide, type.level.toUpperCase(), tx, top - 22, 6.5, bold, tone, 0.8);
+    let nameSize = 15;
+    const nameW = display.widthOfTextAtSize(type.name.toUpperCase(), nameSize);
+    if (nameW > cardW - 24) nameSize *= (cardW - 24) / nameW;
+    guide.drawText(type.name.toUpperCase(), { x: tx, y: top - 44, size: nameSize, font: display, color: NAVY });
+    wrap(plain(type.body), body, 8.6, cardW - 24).forEach((line, n) => guide.drawText(line, { x: tx, y: top - 61 - n * 11.6, size: 8.6, font: body, color: INK }));
+  });
+  footer(guide, 'Every class is unlimited with Premier.');
 
   return { bytes: await doc.save(), month };
 }
