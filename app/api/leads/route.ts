@@ -1,5 +1,6 @@
 import { getSetting, sql } from '@/lib/server/db';
 import { isAdmin, unauthorized, visitorId } from '@/lib/server/auth';
+import { isUnlocked, locked } from '@/lib/server/plan';
 import { DEFAULT_SIGNUP_LINKS, PLAN_KEYS, redirectFor, type PlanKey, type SignupLinks } from '@/lib/signup';
 
 export const dynamic = 'force-dynamic';
@@ -43,6 +44,7 @@ export async function POST(req: Request) {
 /** Admin: the leads list, as JSON or a CSV download. */
 export async function GET(req: Request) {
   if (!(await isAdmin())) return unauthorized();
+  if (!isUnlocked('leads')) return locked('leads');
   const rows = await sql('select id, created_at, first_name, last_name, email, phone, plan, location, source, campaign from leads order by created_at desc limit 5000');
   if (new URL(req.url).searchParams.get('format') !== 'csv') return Response.json({ leads: rows });
   const cols = ['created_at', 'first_name', 'last_name', 'email', 'phone', 'plan', 'location', 'source', 'campaign'];

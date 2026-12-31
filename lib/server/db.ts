@@ -77,6 +77,7 @@ create table if not exists requests (
   source text,
   campaign text
 );
+alter table requests add column if not exists details jsonb;
 create table if not exists subscribers (
   id serial primary key,
   created_at timestamptz not null default now(),

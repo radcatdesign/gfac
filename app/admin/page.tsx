@@ -5,13 +5,14 @@ import { PLAN_KEYS, PLAN_LABELS, type SignupLinks } from '@/lib/signup';
 import { CLASS_TYPES, DEFAULT_WEEK, type ClassRow, type DayNote } from '@/lib/schedule';
 import { api, btn, card, ghost, input, type Item } from './shared';
 import { Campaigns, Realtime, Requests, Subscribers } from './more';
+import { Check, Lock, Upload } from 'lucide-react';
+import { FEATURES, FEATURE_KEYS, UPGRADES, type Feature } from '@/lib/plan';
 
 type Stats = { days: number; visitors: number; views: number; leads: number; avgScroll: number; daily: { day: string; views: number; visitors: number }[]; referrers: Item[]; devices: Item[]; pages: Item[]; targets: Item[]; funnel: Item[] };
 type Lead = { id: number; created_at: string; first_name: string; last_name: string; email: string; plan: string; location: string; source: string | null; campaign: string | null };
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const CLASS_NAMES = [...new Set([...DEFAULT_WEEK.map((c) => c.name), ...CLASS_TYPES.map((t) => t.name)])].sort();
-const TABS = ['Overview', 'Real time', 'Campaigns', 'Leads', 'Subscribers', 'Heatmap', 'Class schedule', 'Membership links'] as const;
 function Bars({ items, unit = '' }: { items: Item[]; unit?: string }) {
   const max = Math.max(1, ...items.map((i) => i.value));
   if (!items.length) return <p className="m-0 text-sm text-mist">No data yet.</p>;
@@ -213,6 +214,27 @@ function Schedule() {
   const [notes, setNotes] = useState<DayNote[]>([]);
   const [saved, setSaved] = useState(true);
   const [note, setNote] = useState('');
+  const [drag, setDrag] = useState(false);
+  const [read, setRead] = useState<{ state: 'idle' | 'reading' | 'done' | 'error'; text: string; warnings: string[] }>({ state: 'idle', text: '', warnings: [] });
+  const picker = useRef<HTMLInputElement>(null);
+  // Reads a calendar PDF and fills the editor with what it says. Nothing is saved until Save schedule is pressed.
+  const importPdf = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.type && file.type !== 'application/pdf') return setRead({ state: 'error', text: 'That is not a PDF. Drop the monthly calendar PDF here.', warnings: [] });
+    setRead({ state: 'reading', text: `Reading ${file.name}…`, warnings: [] });
+    try {
+      const res = await fetch('/api/schedule/import', { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: file });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || 'That PDF could not be read.');
+      setRows(d.classes);
+      setNotes(d.notes);
+      setSaved(true);
+      setNote('Not saved yet.');
+      setRead({ state: 'done', text: `Read ${d.classes.length} weekly classes${d.notes.length ? ` and ${d.notes.length} ${d.notes.length === 1 ? 'closure' : 'closures'}` : ''} from ${file.name} (${d.month}, ${d.weeks} weeks). Check the list below, then press Save schedule to publish it.`, warnings: d.warnings || [] });
+    } catch (e) {
+      setRead({ state: 'error', text: e instanceof Error ? e.message : 'That PDF could not be read.', warnings: [] });
+    }
+  };
   useEffect(() => {
     api<{ classes: ClassRow[]; notes: DayNote[]; saved: boolean }>('/api/schedule')
       .then((d) => { setRows(d.classes); setNotes(d.notes); setSaved(d.saved); })
@@ -236,6 +258,24 @@ function Schedule() {
     <div className="flex flex-col gap-4">
       <datalist id="class-names">{CLASS_NAMES.map((n) => <option key={n} value={n} />)}</datalist>
       {saved ? null : <p className="m-0 border-l-4 border-blue bg-elev px-4 py-3 text-sm">This is the built-in December schedule. Change anything and press Save to make it yours.</p>}
+      <div
+        onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+        onDragLeave={() => setDrag(false)}
+        onDrop={(e) => { e.preventDefault(); setDrag(false); importPdf(e.dataTransfer.files[0]); }}
+        className={`flex flex-col items-center gap-3 border-2 border-dashed px-6 py-8 text-center transition-colors ${drag ? 'border-blue bg-blue/10' : 'border-line bg-elev'}`}
+      >
+        <Upload aria-hidden className="h-8 w-8 text-mist" strokeWidth={1.5} />
+        <div className="h-card text-xl">Drop the new monthly calendar PDF here</div>
+        <p className="m-0 max-w-[560px] text-sm text-mist">The classes, times and instructors are read from the PDF and loaded into the editor below. You review them, then save. Nothing changes on the site until you do.</p>
+        <button type="button" onClick={() => picker.current?.click()} className={ghost}>Or choose a file</button>
+        <input ref={picker} type="file" accept="application/pdf,.pdf" className="sr-only" aria-label="Calendar PDF" onChange={(e) => { importPdf(e.target.files?.[0]); e.target.value = ''; }} />
+      </div>
+      {read.state !== 'idle' ? (
+        <div role="status" className={`border-l-4 bg-elev px-4 py-3 text-sm ${read.state === 'error' ? 'border-red-500' : read.state === 'done' ? 'border-leaf' : 'border-blue'}`}>
+          <p className="m-0 text-base">{read.text}</p>
+          {read.warnings.length ? <ul className="m-0 mt-2 flex list-disc flex-col gap-1 pl-5 text-mist">{read.warnings.map((w) => <li key={w}>{w}</li>)}</ul> : null}
+        </div>
+      ) : null}
       <div className="flex flex-wrap items-center gap-3">
         <button onClick={save} className={btn}>Save schedule</button>
         <a href="/schedule" target="_blank" className={ghost}>View public page</a>
@@ -334,7 +374,6 @@ function Links() {
 
 export default function Admin() {
   const [auth, setAuth] = useState<{ signedIn: boolean; configured: boolean } | null>(null);
-  const [tab, setTab] = useState<(typeof TABS)[number]>('Overview');
   const [error, setError] = useState('');
   useEffect(() => {
     api<{ signedIn: boolean; configured: boolean }>('/api/admin/login').then(setAuth).catch(() => setAuth({ signedIn: false, configured: true }));
@@ -365,20 +404,81 @@ export default function Admin() {
       </main>
     );
   }
+  return <Panel onSignOut={() => api('/api/admin/logout', { method: 'POST' }).then(() => setAuth({ signedIn: false, configured: true }))} />;
+}
+
+type Plan = { unlocked: Feature[]; upgradeUrl: string; waiting: Record<string, number> };
+const SCREENS: Record<Feature, () => React.ReactNode> = {
+  overview: () => <Overview />,
+  realtime: () => <Realtime />,
+  heatmap: () => <Heatmap />,
+  schedule: () => <Schedule />,
+  links: () => <Links />,
+  leads: () => <div className="flex flex-col gap-6"><Requests /><Leads /></div>,
+  campaigns: () => <Campaigns />,
+  subscribers: () => <Subscribers />,
+};
+const GROUPS = [...new Set(FEATURE_KEYS.map((f) => FEATURES[f].group))];
+
+/** What a locked feature shows: what it does, how much is already waiting, and the way to turn it on. */
+function Locked({ feature, plan }: { feature: Feature; plan: Plan }) {
+  const info = UPGRADES[feature];
+  const waiting = plan.waiting[feature] || 0;
+  const noun = feature === 'leads' ? ['lead is', 'leads are'] : feature === 'subscribers' ? ['subscriber is', 'subscribers are'] : ['campaign is', 'campaigns are'];
   return (
-    <main className="min-h-screen bg-ink text-fg">
-      <header className="sticky top-0 z-10 border-b border-line bg-elev">
-        <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-2 px-6 py-3">
-          <span className="font-display mr-6 text-xl font-bold uppercase">Get<span className="text-leaf">/</span>Fit admin</span>
-          {TABS.map((t) => (
-            <button key={t} onClick={() => setTab(t)} className={`h-10 px-4 text-base ${t === tab ? 'bg-blue text-on-blue' : 'text-mist hover:text-fg'}`}>{t}</button>
-          ))}
-          <a href="/" className="ml-auto text-sm text-mist hover:text-fg">View site</a>
-          <button onClick={() => api('/api/admin/logout', { method: 'POST' }).then(() => setAuth({ signedIn: false, configured: true }))} className="text-sm text-mist hover:text-fg">Sign out</button>
+    <div className="mx-auto mt-6 flex max-w-[720px] flex-col items-start gap-6 bg-elev p-12 max-[479px]:p-7">
+      <span className="inline-flex items-center gap-2 border border-line px-3 py-1 text-sm uppercase tracking-[0.12em] text-mist"><Lock aria-hidden className="h-4 w-4" />Not on your plan yet</span>
+      <h1 className="h-display m-0 text-[clamp(32px,4vw,52px)]">{info.title}</h1>
+      <p className="m-0 text-lg text-mist">{info.body}</p>
+      {waiting ? <p className="m-0 border-l-4 border-leaf bg-ink px-5 py-4 text-lg"><b className="font-medium">{waiting.toLocaleString()} {waiting === 1 ? noun[0] : noun[1]}</b> already waiting for you here.</p> : null}
+      <ul className="m-0 flex list-none flex-col gap-3 p-0">
+        {info.points.map((point) => <li key={point} className="flex items-center gap-3 text-lg"><Check aria-hidden className="h-5 w-5 shrink-0 text-leaf" />{point}</li>)}
+      </ul>
+      {plan.upgradeUrl ? (
+        <a href={plan.upgradeUrl} target="_blank" rel="noopener noreferrer" className="btn-type inline-flex h-[56px] items-center justify-center border border-green bg-green px-8 text-xl text-on-green no-underline hover:brightness-90">Upgrade my plan</a>
+      ) : (
+        <p className="m-0 text-base text-mist">To add {FEATURES[feature].label.toLowerCase()} to your monthly plan, contact your site team.</p>
+      )}
+      <p className="m-0 text-sm text-mist">Nothing is lost while this is locked. The site keeps collecting, and it all appears the moment you upgrade.</p>
+    </div>
+  );
+}
+
+function Panel({ onSignOut }: { onSignOut: () => void }) {
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [tab, setTab] = useState<Feature>('overview');
+  useEffect(() => {
+    api<Plan>('/api/admin/plan').then(setPlan).catch(() => setPlan({ unlocked: FEATURE_KEYS.filter((f) => FEATURES[f].base), upgradeUrl: '', waiting: {} }));
+  }, []);
+  if (!plan) return <main className="min-h-screen bg-ink p-10 text-mist">Loading…</main>;
+  const open = (f: Feature) => plan.unlocked.includes(f);
+  return (
+    <main className="min-h-screen bg-ink text-fg min-[992px]:grid min-[992px]:grid-cols-[250px_1fr]">
+      <aside className="z-10 flex flex-col gap-6 border-line bg-elev p-5 max-[991px]:sticky max-[991px]:top-0 max-[991px]:gap-3 max-[991px]:border-b max-[991px]:p-3 min-[992px]:sticky min-[992px]:top-0 min-[992px]:h-screen min-[992px]:overflow-y-auto min-[992px]:border-r">
+        <div className="flex items-center justify-between px-2">
+          <span className="font-display text-2xl font-bold uppercase">Get<span className="text-leaf">/</span>Fit <span className="text-base font-medium tracking-[0.12em] text-mist">admin</span></span>
+          <button onClick={onSignOut} className="text-sm text-mist hover:text-fg min-[992px]:hidden">Sign out</button>
         </div>
-      </header>
-      <div className="mx-auto max-w-[1500px] p-6">
-        {tab === 'Overview' ? <Overview /> : tab === 'Real time' ? <Realtime /> : tab === 'Campaigns' ? <Campaigns /> : tab === 'Leads' ? <div className="flex flex-col gap-6"><Requests /><Leads /></div> : tab === 'Subscribers' ? <Subscribers /> : tab === 'Heatmap' ? <Heatmap /> : tab === 'Class schedule' ? <Schedule /> : <Links />}
+        <nav aria-label="Admin" className="flex flex-col gap-6 max-[991px]:flex-row max-[991px]:gap-1 max-[991px]:overflow-x-auto">
+          {GROUPS.map((group) => (
+            <div key={group} className="flex flex-col gap-1 max-[991px]:flex-row">
+              <div className="px-3 pb-1 text-xs uppercase tracking-[0.16em] text-mist max-[991px]:hidden">{group}</div>
+              {FEATURE_KEYS.filter((f) => FEATURES[f].group === group).map((f) => (
+                <button key={f} onClick={() => setTab(f)} aria-current={f === tab ? 'page' : undefined} className={`flex h-11 shrink-0 items-center justify-between gap-3 px-3 text-left text-base whitespace-nowrap transition-colors ${f === tab ? 'bg-blue text-on-blue' : open(f) ? 'text-fg hover:bg-ink' : 'text-mist hover:bg-ink'}`}>
+                  {FEATURES[f].label}
+                  {open(f) ? null : <Lock aria-label="Locked" className="h-4 w-4 shrink-0 opacity-70" />}
+                </button>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="mt-auto flex flex-col gap-1 border-t border-line pt-4 max-[991px]:hidden">
+          <a href="/" className="px-3 py-2 text-sm text-mist no-underline hover:text-fg">View site</a>
+          <button onClick={onSignOut} className="px-3 py-2 text-left text-sm text-mist hover:text-fg">Sign out</button>
+        </div>
+      </aside>
+      <div className="min-w-0 p-8 max-[991px]:p-4">
+        <div className="mx-auto max-w-[1400px]">{open(tab) ? SCREENS[tab]() : <Locked feature={tab} plan={plan} />}</div>
       </div>
     </main>
   );

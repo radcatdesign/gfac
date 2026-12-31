@@ -64,7 +64,7 @@ export function Navbar() {
             <a
               key={item.href}
               href={item.href}
-              className="group/link relative whitespace-nowrap px-4 py-3 text-lg text-inherit no-underline opacity-90 transition-opacity hover:opacity-100 max-[1399px]:px-2.5 max-[1399px]:text-base"
+              className="group/link relative whitespace-nowrap px-3.5 py-3 font-display text-[18px] uppercase tracking-[0.04em] text-inherit no-underline opacity-90 transition-opacity hover:opacity-100 max-[1399px]:px-2.5 max-[1399px]:text-[16px]"
             >
               {item.label}
               <span className="absolute inset-x-4 bottom-2 h-px origin-left scale-x-0 bg-current transition-transform duration-300 group-hover/link:scale-x-100" />

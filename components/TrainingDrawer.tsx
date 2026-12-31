@@ -98,7 +98,7 @@ export function TrainingDrawer() {
           <div role="status" className="flex flex-col items-start gap-5 border-l-4 border-leaf bg-ink px-6 py-6">
             <div className="h-card text-[28px]">You are on the list.</div>
             <p className="m-0 text-lg">{copy.done} Want to talk sooner? Call <a href={site.phoneHref} className="text-fg underline">{site.phone}</a>.</p>
-            <button type="button" onClick={() => dialog.current?.close()} className="h-12 border border-blue px-6 text-lg font-medium text-fg hover:bg-blue/20">Back to the site</button>
+            <button type="button" onClick={() => dialog.current?.close()} className="btn-type h-12 border border-blue px-6 text-lg text-fg hover:bg-blue/20">Back to the site</button>
           </div>
         ) : (
           <>
@@ -117,7 +117,7 @@ export function TrainingDrawer() {
               <input name="email" type="email" aria-label="Email" autoComplete="email" required placeholder="Email" className={field} />
               <textarea name="goal" aria-label="Your goal (optional)" maxLength={400} rows={3} placeholder="What do you want to hit this year? (optional)" className={`${field} h-auto resize-none py-3`} />
               <input name="company" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
-              <button type="submit" disabled={state === 'sending'} className="mt-1 inline-flex h-[58px] w-full items-center justify-center border border-green bg-green text-xl font-medium text-on-green transition-[filter] duration-[400ms] hover:brightness-90 disabled:cursor-wait">
+              <button type="submit" disabled={state === 'sending'} className="btn-type mt-1 inline-flex h-[58px] w-full items-center justify-center border border-green bg-green text-xl font-medium text-on-green transition-[filter] duration-[400ms] hover:brightness-90 disabled:cursor-wait">
                 {state === 'sending' ? 'Sending…' : copy.submit}
               </button>
               {state === 'error' ? <p role="alert" className="m-0 text-base text-red-500">{error} Try again, or call {site.phone}.</p> : null}

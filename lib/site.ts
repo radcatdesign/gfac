@@ -36,11 +36,29 @@ export const links = {
   ptSignup: `${LEGACY}/personal-training-signup/`,
   schedule: '/schedule',
   blog: `${LEGACY}/blog/`,
-  careers: `${LEGACY}/careers/`,
+  careers: '/careers',
   privacy: `${LEGACY}/privacy-policy/`,
   terms: `${LEGACY}/terms-of-service/`,
-  contact: `${LEGACY}/contact-us/`,
+  contact: '/contact',
 };
+
+/** The old WordPress forms. Only used as a safety net when a form on this site cannot save a request. */
+export const legacyForms = {
+  contact: `${LEGACY}/contact-us/`,
+  careers: `${LEGACY}/careers/`,
+};
+
+/** The same choices the club's old contact and careers forms offered. */
+export const contactReasons = ['General Information', 'Employment', 'Member Info', 'Account', 'Miscellaneous', 'Club Selection'];
+export const careerRoles = [
+  'Personal Trainer',
+  'Fitness Coach (Sales & Training)',
+  'Member Specialist (Membership Sales)',
+  'Customer Service Specialist',
+  'Group Fitness Instructor',
+  'Maintenance/Operations',
+  'Kids Zone Specialist',
+];
 
 export const nav = [
   { label: 'Amenities', href: '/#amenities' },

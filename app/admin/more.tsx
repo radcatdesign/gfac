@@ -37,7 +37,7 @@ const WHAT: Record<string, (e: Live['feed'][number]) => ReactNode> = {
   click: (e) => <>Clicked <b className="font-medium">{e.target}</b></>,
   popup_open: (e) => <>Opened the join popup{e.target ? ` (${e.target})` : ''}</>,
   lead: (e) => <span className="text-leaf">Left their details{e.target ? ` (${e.target})` : ''}</span>,
-  request: (e) => <span className="text-leaf">Asked for {e.target === 'trial' ? 'a 3-day pass' : e.target === 'kickstarter' ? 'the Kickstarter' : 'a free training session'}</span>,
+  request: (e) => <span className="text-leaf">{e.target === 'contact' ? 'Sent a contact message' : e.target === 'careers' ? 'Applied for a job' : `Asked for ${e.target === 'trial' ? 'a 3-day pass' : e.target === 'kickstarter' ? 'the Kickstarter' : 'a free training session'}`}</span>,
   redirect: () => <span className="text-leaf">Went on to checkout</span>,
   subscribe: () => <>Subscribed to schedule emails</>,
 };
@@ -227,8 +227,8 @@ export function Campaigns() {
 
 /* ---------- Requests: free session, Kickstarter, 3-day pass ---------- */
 
-type Req = { id: number; created_at: string; kind: string; first_name: string; last_name: string; email: string; phone: string | null; goal: string | null; sms_consent: boolean; campaign: string | null };
-const KIND: Record<string, string> = { 'free-session': 'Free training session', kickstarter: 'Kickstarter', trial: '3-day pass' };
+type Req = { id: number; created_at: string; kind: string; first_name: string; last_name: string; email: string; phone: string | null; goal: string | null; details: Record<string, string> | null; sms_consent: boolean; campaign: string | null };
+const KIND: Record<string, string> = { 'free-session': 'Free training session', kickstarter: 'Kickstarter', trial: '3-day pass', contact: 'Contact form', careers: 'Job application' };
 
 export function Requests() {
   const [rows, setRows] = useState<Req[] | null>(null);
@@ -242,10 +242,10 @@ export function Requests() {
         <h2 className="h-card m-0 text-xl">{rows.length.toLocaleString()} {rows.length === 1 ? 'request' : 'requests'} to follow up</h2>
         <a href="/api/requests?format=csv" className={ghost}>Download CSV</a>
       </div>
-      <p className="m-0 mb-5 max-w-[760px] text-sm text-mist">Free training sessions, Kickstarter sign-ups and 3-day passes asked for on the site. Each one is waiting for a call from the club.</p>
+      <p className="m-0 mb-5 max-w-[760px] text-sm text-mist">Everything people sent through the site's forms: free training sessions, Kickstarter sign-ups, 3-day passes, contact messages and job applications. Each one is waiting on a reply from the club.</p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[900px] border-collapse text-left text-sm">
-          <thead><tr className="border-b border-line text-mist">{['When', 'Asked for', 'Name', 'Phone', 'Email', 'Goal', 'OK to text', 'Campaign'].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
+          <thead><tr className="border-b border-line text-mist">{['When', 'Type', 'Name', 'Phone', 'Email', 'Details', 'OK to text', 'Campaign'].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="border-b border-line/60 align-top">
@@ -254,7 +254,10 @@ export function Requests() {
                 <td className="px-3 py-2">{r.first_name} {r.last_name}</td>
                 <td className="px-3 py-2 whitespace-nowrap">{r.phone ? <a href={`tel:${r.phone.replace(/[^+\d]/g, '')}`} className="text-blue underline">{r.phone}</a> : ''}</td>
                 <td className="px-3 py-2"><a href={`mailto:${r.email}`} className="text-blue underline">{r.email}</a></td>
-                <td className="max-w-[280px] px-3 py-2">{r.goal || ''}</td>
+                <td className="max-w-[340px] px-3 py-2">
+                  {r.details ? <div className="text-mist">{Object.values(r.details).join(' · ')}</div> : null}
+                  {r.goal ? <div className="whitespace-pre-wrap">{r.goal}</div> : null}
+                </td>
                 <td className="px-3 py-2">{r.sms_consent ? 'Yes' : 'No'}</td>
                 <td className="px-3 py-2">{r.campaign || ''}</td>
               </tr>

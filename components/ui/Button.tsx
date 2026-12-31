@@ -25,7 +25,7 @@ export function Button({
   return (
     <a
       {...rest}
-      className={`inline-flex items-center justify-center whitespace-nowrap border font-medium no-underline transition-[color,background-color,border-color,filter] duration-[400ms] ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`btn-type inline-flex items-center justify-center whitespace-nowrap border no-underline transition-[color,background-color,border-color,filter] duration-[400ms] ${variants[variant]} ${sizes[size]} ${className}`}
     >
       {children}
     </a>

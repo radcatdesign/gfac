@@ -30,7 +30,7 @@ export default function Unsubscribe() {
         ) : (
           <>
             <p className="m-0 text-mist">Stop the emails about class schedule changes? You can sign up again any time on the schedule page.</p>
-            <button onClick={leave} disabled={state === 'sending'} className="h-[54px] border border-blue bg-blue px-8 text-xl font-medium text-on-blue transition-colors hover:bg-blue/80 disabled:opacity-60">
+            <button onClick={leave} disabled={state === 'sending'} className="btn-type h-[54px] border border-blue bg-blue px-8 text-xl text-on-blue transition-colors hover:bg-blue/80 disabled:opacity-60">
               {state === 'sending' ? 'One moment…' : 'Unsubscribe'}
             </button>
             {state === 'error' ? <p role="alert" className="m-0 text-red-500">That didn't go through. Try again, or call {site.phone}.</p> : null}

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { sql } from '@/lib/server/db';
 import { isAdmin, unauthorized } from '@/lib/server/auth';
+import { isUnlocked, locked } from '@/lib/server/plan';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,6 +29,7 @@ export async function POST(req: Request) {
 /** Admin: the subscriber list, as JSON or a CSV download. */
 export async function GET(req: Request) {
   if (!(await isAdmin())) return unauthorized();
+  if (!isUnlocked('subscribers')) return locked('subscribers');
   const rows = await sql('select id, created_at, email, first_name, source, token from subscribers order by created_at desc limit 20000');
   if (new URL(req.url).searchParams.get('format') !== 'csv') return Response.json({ subscribers: rows.map(({ token: _token, ...r }) => r) });
   const origin = new URL(req.url).origin;
@@ -50,6 +52,7 @@ export async function DELETE(req: Request) {
     return Response.json({ ok: true });
   }
   if (!(await isAdmin())) return unauthorized();
+  if (!isUnlocked('subscribers')) return locked('subscribers');
   await sql('delete from subscribers where id = $1', [Number(body.id) || 0]);
   return Response.json({ ok: true });
 }

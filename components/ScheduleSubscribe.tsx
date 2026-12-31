@@ -47,7 +47,7 @@ export function ScheduleSubscribe() {
             </label>
             {/* Hidden from people. Bots fill it in, which is how they are spotted. */}
             <input name="company" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
-            <button type="submit" disabled={state === 'sending'} className="h-[54px] shrink-0 border border-blue bg-blue px-7 text-lg font-medium text-on-blue transition-colors hover:bg-blue/80 disabled:opacity-60">
+            <button type="submit" disabled={state === 'sending'} className="btn-type h-[54px] shrink-0 border border-blue bg-blue px-7 text-lg text-on-blue transition-colors hover:bg-blue/80 disabled:opacity-60">
               {state === 'sending' ? 'Saving…' : 'Email me updates'}
             </button>
           </div>

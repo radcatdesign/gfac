@@ -97,7 +97,7 @@ export function Trial() {
                   <button
                     type="submit"
                     disabled={state === 'sending'}
-                    className="mt-2 inline-flex h-[60px] w-full items-center justify-center border border-green bg-green text-xl font-medium text-on-green transition-colors duration-[400ms] hover:brightness-90 disabled:cursor-wait"
+                    className="btn-type mt-2 inline-flex h-[60px] w-full items-center justify-center border border-green bg-green text-xl font-medium text-on-green transition-colors duration-[400ms] hover:brightness-90 disabled:cursor-wait"
                   >
                     {state === 'sending' ? 'Sending…' : 'Get my free pass'}
                   </button>

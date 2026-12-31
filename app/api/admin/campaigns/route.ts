@@ -1,5 +1,6 @@
 import { sql } from '@/lib/server/db';
 import { isAdmin, unauthorized } from '@/lib/server/auth';
+import { isUnlocked, locked } from '@/lib/server/plan';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,6 +11,7 @@ const slugify = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '-').repla
 /** Every campaign with its results: the ones created here, plus any other campaign tag seen in incoming links. */
 export async function GET(req: Request) {
   if (!(await isAdmin())) return unauthorized();
+  if (!isUnlocked('campaigns')) return locked('campaigns');
   const days = Math.min(365, Math.max(1, Number(new URL(req.url).searchParams.get('days')) || 30));
   const p = [String(days)];
   const [defined, traffic, leads] = await Promise.all([
@@ -41,6 +43,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   if (!(await isAdmin())) return unauthorized();
+  if (!isUnlocked('campaigns')) return locked('campaigns');
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const name = text(body.name, 80);
   if (!name) return Response.json({ error: 'Give the campaign a name.' }, { status: 400 });
@@ -57,6 +60,7 @@ export async function POST(req: Request) {
 /** Removes the campaign from this list. Visits and leads already recorded under its tag are kept. */
 export async function DELETE(req: Request) {
   if (!(await isAdmin())) return unauthorized();
+  if (!isUnlocked('campaigns')) return locked('campaigns');
   await sql('delete from campaigns where id = $1', [Number(new URL(req.url).searchParams.get('id')) || 0]);
   return GET(req);
 }
